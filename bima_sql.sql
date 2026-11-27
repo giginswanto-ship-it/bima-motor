@@ -32,6 +32,7 @@ CREATE TABLE `profil_bengkel` (
     `alamat` TEXT NOT NULL,
     `telepon` VARCHAR(50) NOT NULL DEFAULT '0218251445',
     `nama_owner` VARCHAR(100) DEFAULT 'Pimpinan Bengkel',
+    `pin_owner` VARCHAR(50) NOT NULL DEFAULT '1234' COMMENT 'PIN otorisasi owner bengkel untuk izin perubahan faktur terkunci',
     `nama_bank` VARCHAR(50) NOT NULL DEFAULT 'Bank Mandiri',
     `nomor_rekening` VARCHAR(50) NOT NULL DEFAULT '1560023250204',
     `atas_nama_rekening` VARCHAR(150) NOT NULL DEFAULT 'PT Dutaraya Berjaya',
@@ -150,6 +151,15 @@ CREATE TABLE `transaksi_servis` (
     `metode_pembayaran` VARCHAR(50) DEFAULT 'Transfer Mandiri',
     `rekomendasi_servis_berikutnya` VARCHAR(150) NULL,
     `catatan_bengkel` TEXT NULL,
+
+    -- Penguncian Faktur & Otorisasi Owner Bengkel (Setelah Cetak / Kirim WA)
+    `is_locked` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 = Faktur telah dicetak/dikirim dan terkunci di database',
+    `status_kunci` ENUM('DRAFT', 'TERKUNCI', 'DIBUKA_IZIN_OWNER') NOT NULL DEFAULT 'DRAFT' COMMENT 'Status penguncian invoice',
+    `waktu_cetak_kirim` DATETIME NULL COMMENT 'Waktu invoice dicetak atau dikirim ke WhatsApp customer',
+    `aksi_kunci` VARCHAR(50) NULL COMMENT 'Jenis aksi (Cetak Faktur A4 / Cetak Faktur A5 / Kirim WhatsApp)',
+    `diizinkan_oleh_owner` VARCHAR(100) NULL COMMENT 'Nama Owner yang memberi izin pembukaan faktur terkunci',
+    `waktu_izin_owner` DATETIME NULL COMMENT 'Waktu izin diberikan oleh owner',
+    `alasan_perubahan` TEXT NULL COMMENT 'Alasan perubahan transaksi setelah dicetak',
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT `fk_transaksi_kendaraan` FOREIGN KEY (`id_kendaraan`) 
@@ -237,6 +247,20 @@ CREATE TRIGGER `trg_sebelum_update_transaksi`
 BEFORE UPDATE ON `transaksi_servis`
 FOR EACH ROW
 BEGIN
+    -- Validasi Keamanan: Jika transaksi telah dicetak/dikirim (is_locked = 1) dan status masih TERKUNCI,
+    -- maka seluruh perubahan data keuangan & pengerjaan DITOLAK kecuali status_kunci diubah menjadi DIBUKA_IZIN_OWNER.
+    IF OLD.is_locked = 1 AND NEW.is_locked = 1 AND OLD.status_kunci = 'TERKUNCI' AND NEW.status_kunci = 'TERKUNCI' THEN
+        IF (OLD.total_jasa <> NEW.total_jasa OR 
+            OLD.total_jual_part <> NEW.total_jual_part OR 
+            OLD.total_modal_part <> NEW.total_modal_part OR 
+            OLD.pengeluaran_bengkel <> NEW.pengeluaran_bengkel OR 
+            OLD.deskripsi_servis <> NEW.deskripsi_servis OR
+            OLD.status_pembayaran <> NEW.status_pembayaran) THEN
+            SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'DITOLAK: Transaksi telah dicetak/dikirim dan TERKUNCI di database! Perubahan data hanya dapat dilakukan seizin Owner Bengkel (Ubah status_kunci menjadi DIBUKA_IZIN_OWNER).';
+        END IF;
+    END IF;
+
     SET NEW.total_tagihan_customer = NEW.total_jasa + NEW.total_jual_part;
     SET NEW.selisih_part = NEW.total_jual_part - NEW.total_modal_part;
     SET NEW.total_pemasukan_bengkel = NEW.total_jasa + NEW.selisih_part;
@@ -245,6 +269,70 @@ BEGIN
         SET NEW.margin_keuntungan_persen = ROUND((NEW.keuntungan_bersih / NEW.total_pemasukan_bengkel) * 100, 2);
     ELSE
         SET NEW.margin_keuntungan_persen = 0.00;
+    END IF;
+END$$
+
+DROP TRIGGER IF EXISTS `trg_sebelum_delete_transaksi`$$
+CREATE TRIGGER `trg_sebelum_delete_transaksi`
+BEFORE DELETE ON `transaksi_servis`
+FOR EACH ROW
+BEGIN
+    IF OLD.is_locked = 1 AND OLD.status_kunci = 'TERKUNCI' THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'DITOLAK: Transaksi telah dicetak/dikirim dan TERKUNCI di database! Penghapusan data transaksi hanya dapat dilakukan seizin Owner Bengkel.';
+    END IF;
+END$$
+
+-- ==============================================================================
+-- STORED PROCEDURES: PENGUNCIAN & PEMBUKAAN IZIN OWNER BENGKEL
+-- ==============================================================================
+
+-- 1. Prosedur Kunci Transaksi Setelah Cetak / Kirim WA
+DROP PROCEDURE IF EXISTS `sp_kunci_transaksi_setelah_cetak`$$
+CREATE PROCEDURE `sp_kunci_transaksi_setelah_cetak`(
+    IN p_id_transaksi INT,
+    IN p_aksi_kunci VARCHAR(50)
+)
+BEGIN
+    UPDATE `transaksi_servis`
+    SET `is_locked` = 1,
+        `status_kunci` = 'TERKUNCI',
+        `waktu_cetak_kirim` = NOW(),
+        `aksi_kunci` = p_aksi_kunci,
+        `diizinkan_oleh_owner` = NULL
+    WHERE `id_transaksi` = p_id_transaksi;
+END$$
+
+-- 2. Prosedur Buka Kunci Transaksi Berdasarkan PIN Otorisasi Owner Bengkel
+DROP PROCEDURE IF EXISTS `sp_buka_kunci_izin_owner`$$
+CREATE PROCEDURE `sp_buka_kunci_izin_owner`(
+    IN p_id_transaksi INT,
+    IN p_pin_owner_input VARCHAR(50),
+    IN p_nama_owner VARCHAR(100),
+    IN p_alasan_perubahan TEXT
+)
+BEGIN
+    DECLARE v_pin_valid VARCHAR(50);
+    
+    SELECT `pin_owner` INTO v_pin_valid 
+    FROM `profil_bengkel` 
+    ORDER BY `id_profil` ASC LIMIT 1;
+    
+    IF v_pin_valid IS NULL THEN
+        SET v_pin_valid = '1234';
+    END IF;
+
+    IF p_pin_owner_input <> v_pin_valid THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'PIN Owner Bengkel salah! Pembukaan kunci transaksi ditolak.';
+    ELSE
+        UPDATE `transaksi_servis`
+        SET `is_locked` = 0,
+            `status_kunci` = 'DIBUKA_IZIN_OWNER',
+            `diizinkan_oleh_owner` = p_nama_owner,
+            `waktu_izin_owner` = NOW(),
+            `alasan_perubahan` = p_alasan_perubahan
+        WHERE `id_transaksi` = p_id_transaksi;
     END IF;
 END$$
 
@@ -261,6 +349,7 @@ SELECT
     `tanggal_servis`,
     COUNT(*) AS `total_unit_masuk`,
     SUM(CASE WHEN `status_kendaraan` = 'Selesai' THEN 1 ELSE 0 END) AS `total_unit_selesai`,
+    SUM(CASE WHEN `is_locked` = 1 THEN 1 ELSE 0 END) AS `total_faktur_terkunci`,
     SUM(`total_tagihan_customer`) AS `total_omzet_kasir`,
     SUM(`total_jasa`) AS `total_jasa_servis`,
     SUM(`total_jual_part`) AS `total_jual_sparepart`,
@@ -302,7 +391,12 @@ SELECT
     `keuntungan_bersih`,
     `margin_keuntungan_persen`,
     `status_kendaraan`,
-    `status_pembayaran`
+    `status_pembayaran`,
+    `is_locked`,
+    `status_kunci`,
+    `waktu_cetak_kirim`,
+    `aksi_kunci`,
+    `diizinkan_oleh_owner`
 FROM `transaksi_servis`
 ORDER BY `tanggal_servis` DESC, `waktu_masuk` ASC;
 
@@ -327,7 +421,7 @@ ORDER BY `total_mobil_dikerjakan` DESC;
 -- 1. Insert Profil Bengkel
 INSERT INTO `profil_bengkel` (
     `id_profil`, `nama_bengkel`, `bidang_usaha`, `alamat`, `telepon`, `nama_owner`,
-    `nama_bank`, `nomor_rekening`, `atas_nama_rekening`, `catatan_bengkel`
+    `pin_owner`, `nama_bank`, `nomor_rekening`, `atas_nama_rekening`, `catatan_bengkel`
 ) VALUES (
     1,
     'LEGENDA BIMA MOTOR',
@@ -335,6 +429,7 @@ INSERT INTO `profil_bengkel` (
     'Jln kalijamde - Lamnagsari - tambun Selatan',
     '0218251445',
     'LEGENDA BIMA MOTOR',
+    '1234',
     'Bank Mandiri',
     '1560023250204',
     'PT Dutaraya Berjaya',
@@ -384,54 +479,62 @@ INSERT INTO `spareparts` (`id_sparepart`, `kode_part`, `nama_part`, `kategori`, 
 
 -- 6. Insert 6 Transaksi Servis Hari Ini
 -- Rumus: Pemasukan = Jasa + Selisih Part; Pengeluaran = Custom Sesuai Kebutuhan; Laba = Pemasukan - Pengeluaran
+-- Penguncian: Setelah cetak / kirim WA -> is_locked = 1, status_kunci = 'TERKUNCI'
 INSERT INTO `transaksi_servis` (
     `id_transaksi`, `no_invoice`, `tanggal_servis`, `waktu_masuk`, `waktu_selesai`,
     `id_kendaraan`, `no_polisi`, `tipe_mobil`, `id_pelanggan`, `nama_pelanggan`, `no_hp_pelanggan`, `odometer_km`,
     `id_mekanik`, `nama_mekanik`, `deskripsi_servis`,
     `total_jasa`, `total_jual_part`, `total_modal_part`, `pengeluaran_bengkel`,
-    `status_kendaraan`, `status_pembayaran`, `rekomendasi_servis_berikutnya`
+    `status_kendaraan`, `status_pembayaran`, `rekomendasi_servis_berikutnya`,
+    `is_locked`, `status_kunci`, `waktu_cetak_kirim`, `aksi_kunci`, `diizinkan_oleh_owner`
 ) VALUES 
 (
     1, 'INV/LBM/2611/001', '2026-11-27', '08:30:00', '10:45:00',
     1, 'B 1423 EKA', 'Toyota Avanza 1.3 G Manual', 1, 'Bpk. Hendra Wijaya', '0812-9876-5432', 78450,
     1, 'Agus', 'Tune Up Lengkap + Ganti Oli & Filter Oli + Bersih Rem',
     250000.00, 480000.00, 350000.00, 95000.00,
-    'Selesai', 'LUNAS', '83.450 KM atau 27 Feb 2027'
+    'Selesai', 'LUNAS', '83.450 KM atau 27 Feb 2027',
+    1, 'TERKUNCI', '2026-11-27 10:50:00', 'Cetak Faktur A4 Rangkap', NULL
 ),
 (
     2, 'INV/LBM/2611/002', '2026-11-27', '09:15:00', '11:30:00',
     2, 'D 1892 AKU', 'Honda CR-V 2.0 Turbo Prestige', 2, 'Ibu Ratna Kumala', '0813-8765-4321', 54200,
     2, 'Budi', 'Servis Rem 4 Roda + Ganti Kampas Rem Depan + Bleeding Minyak Rem',
     300000.00, 850000.00, 620000.00, 105000.00,
-    'Selesai', 'LUNAS', '60.000 KM atau 27 Mei 2027'
+    'Selesai', 'LUNAS', '60.000 KM atau 27 Mei 2027',
+    1, 'TERKUNCI', '2026-11-27 11:35:00', 'Cetak Faktur A5', NULL
 ),
 (
     3, 'INV/LBM/2611/003', '2026-11-27', '10:00:00', '11:45:00',
     3, 'B 2209 KZR', 'Mitsubishi Pajero Sport Dakar 4x2', 3, 'Bpk. Wijaya Kusuma', '0811-7654-3210', 86100,
     1, 'Agus', 'Ganti Oli Mesin Diesel 7L + Ganti Filter Solar Atas Bawah',
     200000.00, 1150000.00, 870000.00, 70000.00,
-    'Selesai', 'LUNAS', '91.000 KM atau 27 Feb 2027'
+    'Selesai', 'LUNAS', '91.000 KM atau 27 Feb 2027',
+    1, 'TERKUNCI', '2026-11-27 11:50:00', 'Kirim WhatsApp Customer', NULL
 ),
 (
     4, 'INV/LBM/2611/004', '2026-11-27', '11:10:00', '13:30:00',
     4, 'F 1045 RT', 'Suzuki Ertiga GL Manual', 4, 'Sdr. Dimas Prasetyo', '0856-6543-2109', 104300,
     3, 'Doni', 'Perbaikan Kaki-kaki Depan: Ganti Tierod End & Link Stabilizer',
     350000.00, 650000.00, 450000.00, 125000.00,
-    'Selesai', 'LUNAS', '114.000 KM atau 27 Nov 2027'
+    'Selesai', 'LUNAS', '114.000 KM atau 27 Nov 2027',
+    0, 'DRAFT', NULL, NULL, NULL
 ),
 (
     5, 'INV/LBM/2611/005', '2026-11-27', '13:00:00', '15:15:00',
     5, 'B 1158 SOT', 'Toyota Innova Reborn 2.4 V Diesel', 5, 'Bpk. Anton Nugroho', '0878-5432-1098', 92300,
     4, 'Bambang', 'Servis AC Berkala + Flushing Komputer + Ganti Filter Kabin',
     400000.00, 350000.00, 180000.00, 155000.00,
-    'Selesai', 'LUNAS', '97.300 KM atau 27 Mei 2027'
+    'Selesai', 'LUNAS', '97.300 KM atau 27 Mei 2027',
+    1, 'TERKUNCI', '2026-11-27 15:20:00', 'Cetak Faktur A4 Rangkap', NULL
 ),
 (
     6, 'INV/LBM/2611/006', '2026-11-27', '14:20:00', '16:00:00',
     6, 'B 2981 JKL', 'Daihatsu Terios R Deluxe', 6, 'Ibu Melinda Sari', '0821-4321-0987', 68900,
     2, 'Budi', 'Ganti Vanbelt Mesin, Kuras Radiator Coolant, Tune Up Ringan',
     200000.00, 320000.00, 210000.00, 75000.00,
-    'Selesai', 'LUNAS', '75.000 KM atau 27 Feb 2027'
+    'Selesai', 'LUNAS', '75.000 KM atau 27 Feb 2027',
+    0, 'DRAFT', NULL, NULL, NULL
 );
 
 -- 7. Insert Detail Jasa Servis

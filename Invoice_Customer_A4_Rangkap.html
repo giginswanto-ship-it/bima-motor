@@ -78,6 +78,9 @@
         .btn-danger { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
         .btn-danger:hover { background: #fca5a5; color: white; }
 
+        .btn-warning { background: #f59e0b; color: white; }
+        .btn-warning:hover { background: #d97706; }
+
         .btn-del-item {
             background: none;
             border: none;
@@ -89,6 +92,56 @@
             border-radius: 3px;
         }
         .btn-del-item:hover { background: #fee2e2; }
+
+        /* Modal Overlays & Forms */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+            box-sizing: border-box;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #b91c1c;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 13px;
+            box-sizing: border-box;
+            outline: none;
+        }
+        .form-control:focus { border-color: #2563eb; }
+
+        @media print {
+            .no-print, .screen-toolbar, #invoiceLockAlert, .modal-overlay { display: none !important; }
+        }
 
         /* A4 Page Container */
         .page-a4 {
@@ -529,17 +582,118 @@
     <div class="btn-group">
         <button class="btn btn-primary" onclick="printInvoice()">🖨️ Cetak Invoice (A4 Rangkap 2) / Simpan PDF</button>
         <button class="btn" onclick="sendInvoiceWhatsApp()" style="background:#25d366; color:white; font-weight:700; box-shadow:0 2px 4px rgba(0,0,0,0.15);">📱 Kirim via WhatsApp</button>
+        <button class="btn btn-outline" id="btnSaveDb" onclick="saveInvoiceToDatabase('Simpan Manual')" style="color:#0284c7; border-color:#bae6fd; font-weight:700;">💾 Simpan ke Database</button>
+        <button class="btn btn-warning" id="btnUnlockOwner" onclick="promptUnlockWithPIN()" style="display:none; font-weight:700;">🔓 Izin Owner untuk Merubah</button>
+        <button class="btn btn-warning" onclick="openChangePinModal()" style="font-weight:700; background:#f59e0b; color:white; border-color:#d97706;">🔐 Ganti PIN Owner</button>
         <button class="btn btn-outline" id="btnLayout" onclick="toggleLayout()">↔️ Mode: Kiri-Kanan (A4 Landscape)</button>
         <button class="btn btn-outline" onclick="loadSample(1)">🚗 Contoh Avanza</button>
         <button class="btn btn-outline" onclick="loadSample(2)">🚙 Contoh Innova</button>
     </div>
     <div class="btn-group">
         <button class="btn btn-outline" onclick="toggleStatusLunas()">🏷️ Status: <span id="statusLabel">LUNAS</span></button>
-        <button class="btn btn-success" onclick="addRow('jasa')">➕ Tambah Jasa</button>
-        <button class="btn btn-success" onclick="addRow('part')">➕ Tambah Part</button>
-        <button class="btn btn-danger" onclick="resetInvoice()">🗑️ Bersihkan</button>
-        <a href="Invoice_Customer_A5.html" class="btn btn-outline">📄 Format A5 Tunggal</a>
+        <button class="btn btn-success" id="btnAddJasa" onclick="addRow('jasa')">➕ Tambah Jasa</button>
+        <button class="btn btn-success" id="btnAddPart" onclick="addRow('part')">➕ Tambah Part</button>
+        <button class="btn btn-danger" id="btnResetInv" onclick="resetInvoice()">🗑️ Bersihkan</button>
+        <a href="Invoice_Customer_A5.html" onclick="location.href='Invoice_Customer_A5.html'+window.location.search; return false;" class="btn btn-outline">📄 Format A5 Tunggal</a>
         <a href="Aplikasi_Laporan_Bima_Motor.html" class="btn btn-outline">📊 Ke Laporan Harian</a>
+    </div>
+</div>
+
+<!-- Lock Alert Notification Banner -->
+<div id="invoiceLockAlert" style="max-width:297mm; margin:0 auto 12px auto; display:none; padding:10px 16px; border-radius:8px; font-size:12px; font-weight:600; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+    <div id="lockAlertText" style="display:flex; align-items:center; gap:8px;">
+        <span style="font-size:16px;">🔒</span>
+        <span><strong>FAKTUR TERKUNCI:</strong> Seluruh rincian telah tersimpan di database. Untuk merubah data harus seizin Owner Bengkel.</span>
+    </div>
+    <div id="lockAlertAction">
+        <button class="btn btn-warning" onclick="promptUnlockWithPIN()" style="font-size:11px; padding:5px 12px;">🔓 Izin Owner untuk Merubah Faktur</button>
+    </div>
+</div>
+
+<!-- Modal Otorisasi Pemilik / Owner Bengkel -->
+<div class="modal-overlay" id="ownerAuthModal">
+    <div class="modal-content">
+        <div class="modal-title">
+            <span>🔐</span>
+            <span>Otorisasi Owner Bengkel</span>
+        </div>
+        <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:12px; margin-bottom:16px;">
+            <div style="font-weight:700; color:#991b1b; font-size:13px; margin-bottom:4px;">
+                🔒 Faktur Ini Telah Dicetak / Dikirim & Terkunci
+            </div>
+            <p style="font-size:12px; color:#7f1d1d; line-height:1.4;">
+                Seluruh data transaksi ini telah tersimpan permanen di database. Untuk merubah rincian pekerjaan atau sparepart, wajib mendapatkan izin dari Pemilik / Owner Bengkel.
+            </p>
+        </div>
+
+        <form id="ownerAuthForm" onsubmit="handleOwnerAuthSubmit(event)">
+            <div style="margin-bottom:14px;">
+                <label style="font-weight:700; color:#1e293b; font-size:12px; display:block; margin-bottom:4px;">Pemilik / Owner Bengkel:</label>
+                <div id="authOwnerNameDisplay" style="font-weight:800; color:#1e3a8a; font-size:14px;">LEGENDA BIMA MOTOR</div>
+            </div>
+
+            <div style="margin-bottom:14px;">
+                <label style="font-weight:700; color:#1e293b; font-size:12px; display:block; margin-bottom:4px;">Masukkan PIN Otorisasi Owner Bengkel:</label>
+                <input type="password" id="authPinInput" class="form-control" placeholder="Ketik PIN Owner" required autofocus style="font-size:16px; letter-spacing:2px; font-weight:700; text-align:center;">
+                <div style="font-size:11px; color:#64748b; margin-top:4px; text-align:center;">Minta PIN otorisasi dari Owner untuk membuka kunci faktur ini. (Default: 1234)</div>
+            </div>
+
+            <div style="margin-bottom:18px;">
+                <label style="font-weight:600; color:#475569; font-size:12px; display:block; margin-bottom:4px;">Alasan Perubahan Faktur (Wajib dicatat):</label>
+                <input type="text" id="authReasonInput" class="form-control" placeholder="Contoh: Tambah sparepart, revisi tarif jasa, diskon" required>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-top:8px; border-top:1px dashed #e2e8f0;">
+                <a href="javascript:void(0)" onclick="openChangePinModal()" style="font-size:12px; color:#2563eb; text-decoration:underline; font-weight:600;">🔐 Ingin ganti PIN Owner? Klik di sini</a>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button type="button" class="btn btn-outline" onclick="closeOwnerAuthModal()">Batal</button>
+                <button type="submit" class="btn btn-danger" style="background:#dc2626; color:white; font-weight:700;">🔓 Verifikasi & Izinkan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Khusus: Pengaturan / Ganti PIN Owner Bengkel -->
+<div class="modal-overlay" id="changePinModal" style="display:none;">
+    <div class="modal-content" style="max-width: 440px;">
+        <div class="modal-title" style="color: #b45309; border-bottom: 2px solid #fef3c7;">
+            <span>🔐</span>
+            <span>Pengaturan PIN Owner Bengkel</span>
+        </div>
+        
+        <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:12px; margin-bottom:16px; font-size:12.5px; color:#92400e;">
+            <div>👤 <strong>Pemilik Bengkel:</strong> <span id="changePinOwnerName">LEGENDA BIMA MOTOR</span></div>
+            <div style="margin-top:4px; font-size:11.5px; color:#b45309;">PIN ini digunakan untuk mengotorisasi pembukaan dan perubahan faktur yang telah dicetak atau dikirim ke WhatsApp customer.</div>
+        </div>
+
+        <form id="changePinForm" onsubmit="handleSavePinOwner(event)">
+            <div class="form-group form-full" style="margin-bottom:14px;">
+                <label style="font-weight:700; color:#1e293b; font-size:12.5px; display:block; margin-bottom:4px;">PIN Lama / Saat Ini:</label>
+                <input type="password" id="inputOldPin" class="form-control" placeholder="Masukkan PIN saat ini (standar: 1234)" required style="width:100%; box-sizing:border-box; font-size:14px;">
+            </div>
+
+            <div class="form-group form-full" style="margin-bottom:14px;">
+                <label style="font-weight:700; color:#1e293b; font-size:12.5px; display:block; margin-bottom:4px;">PIN Baru:</label>
+                <input type="password" id="inputNewPin" class="form-control" placeholder="Masukkan PIN baru" required minlength="4" style="width:100%; box-sizing:border-box; font-size:14px; font-weight:700; letter-spacing:1px;">
+                <div style="font-size:11px; color:#64748b; margin-top:3px;">Minimal 4 digit (angka / kombinasi karakter).</div>
+            </div>
+
+            <div class="form-group form-full" style="margin-bottom:16px;">
+                <label style="font-weight:700; color:#1e293b; font-size:12.5px; display:block; margin-bottom:4px;">Konfirmasi PIN Baru:</label>
+                <input type="password" id="inputConfirmPin" class="form-control" placeholder="Ketik ulang PIN baru" required minlength="4" style="width:100%; box-sizing:border-box; font-size:14px; font-weight:700; letter-spacing:1px;">
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-top:8px; border-top:1px dashed #e2e8f0;">
+                <button type="button" onclick="resetPinToDefault()" style="background:none; border:none; color:#dc2626; font-size:11.5px; cursor:pointer; text-decoration:underline; padding:0;">🔄 Reset PIN ke Standar (1234)</button>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button type="button" class="btn btn-outline" onclick="closeChangePinModal()">Batal</button>
+                <button type="submit" class="btn btn-primary" style="background:#2563eb; color:white; font-weight:700;">💾 Simpan PIN Baru</button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -1014,7 +1168,331 @@
         document.getElementById('c2_sigPelanggan').innerText = `( ${custName} )`;
     }
 
+    const STORAGE_KEY_RECORDS = 'bima_motor_daily_records';
+    const STORAGE_KEY_SETTINGS = 'bima_motor_settings';
+
+    let settings = {
+        namaBengkel: 'LEGENDA BIMA MOTOR',
+        sloganBengkel: 'Service perbaikan kenderaan',
+        alamatBengkel: 'Jln kalijamde - Lamnagsari - tambun Selatan',
+        teleponBengkel: '0218251445',
+        namaOwner: 'LEGENDA BIMA MOTOR',
+        pinOwner: '1234'
+    };
+
+    let isInvoiceLocked = false;
+    let currentRecordIndex = -1;
+
+    function loadSettings() {
+        const saved = localStorage.getItem(STORAGE_KEY_SETTINGS);
+        if (saved) {
+            try {
+                settings = Object.assign({}, settings, JSON.parse(saved));
+            } catch(e) {}
+        }
+        const ownerDisplay = document.getElementById('authOwnerNameDisplay');
+        if (ownerDisplay) ownerDisplay.innerText = settings.namaOwner || 'LEGENDA BIMA MOTOR';
+    }
+
+    function setInvoiceLockedState(locked, isUnlockedByOwner = false, ownerReason = '') {
+        isInvoiceLocked = locked;
+        const banner = document.getElementById('invoiceLockAlert');
+        const btnUnlock = document.getElementById('btnUnlockOwner');
+        const editableElements = document.querySelectorAll('[contenteditable]');
+        const delButtons = document.querySelectorAll('.btn-del-item');
+        const actionButtons = [
+            document.getElementById('btnAddJasa'),
+            document.getElementById('btnAddPart'),
+            document.getElementById('btnResetInv')
+        ];
+
+        if (locked) {
+            if (banner) {
+                banner.style.display = 'flex';
+                banner.style.background = '#fef2f2';
+                banner.style.border = '1px solid #fca5a5';
+                banner.style.color = '#991b1b';
+                document.getElementById('lockAlertText').innerHTML = `
+                    <span style="font-size:16px;">🔒</span>
+                    <span><strong>FAKTUR TERKUNCI:</strong> Seluruh rincian telah tersimpan permanen di database. Untuk merubah rincian harus seizin Owner Bengkel (<strong>${settings.namaOwner}</strong>).</span>
+                `;
+                document.getElementById('lockAlertAction').style.display = 'block';
+            }
+            if (btnUnlock) btnUnlock.style.display = 'inline-flex';
+            editableElements.forEach(el => el.setAttribute('contenteditable', 'false'));
+            delButtons.forEach(el => el.style.display = 'none');
+            actionButtons.forEach(btn => { if (btn) btn.style.display = 'none'; });
+        } else {
+            if (banner) {
+                if (isUnlockedByOwner) {
+                    banner.style.display = 'flex';
+                    banner.style.background = '#fef3c7';
+                    banner.style.border = '1px solid #fde68a';
+                    banner.style.color = '#92400e';
+                    document.getElementById('lockAlertText').innerHTML = `
+                        <span style="font-size:16px;">🔓</span>
+                        <span><strong>DIBUKA ATAS IZIN OWNER:</strong> Silakan lakukan penyesuaian rincian faktur. Setelah Anda Cetak atau Kirim ulang, data akan otomatis disimpan ke database dan terkunci kembali.</span>
+                    `;
+                    document.getElementById('lockAlertAction').style.display = 'none';
+                } else {
+                    banner.style.display = 'none';
+                }
+            }
+            if (btnUnlock) btnUnlock.style.display = 'none';
+            editableElements.forEach(el => el.setAttribute('contenteditable', 'true'));
+            delButtons.forEach(el => el.style.display = '');
+            actionButtons.forEach(btn => { if (btn) btn.style.display = 'inline-flex'; });
+        }
+    }
+
+    function saveInvoiceToDatabase(actionName) {
+        let sumJasa = 0;
+        let sumPart = 0;
+        const parsedItems = [];
+        const rows = document.querySelectorAll('#c1_tbody tr');
+
+        rows.forEach(r => {
+            if (r.classList.contains('section-header')) return;
+            const cells = r.querySelectorAll('td');
+            if (cells.length >= 5) {
+                const isJasa = r.classList.contains('row-jasa');
+                const desc = cells[1].innerText.trim();
+                const qtyText = cells[2].innerText.trim();
+                const price = parseCleanNumber(cells[3].innerText);
+                const total = parseCleanNumber(cells[4].innerText);
+
+                if (isJasa) sumJasa += total;
+                else sumPart += total;
+
+                parsedItems.push({
+                    type: isJasa ? 'jasa' : 'part',
+                    desc: desc,
+                    qty: qtyText,
+                    price: price,
+                    total: total
+                });
+            }
+        });
+
+        const cust = document.getElementById('c1_pelanggan').innerText.trim();
+        const hp = document.getElementById('c1_hp').innerText.trim();
+        const mekanik = document.getElementById('c1_mekanik').innerText.trim();
+        const jamIn = document.getElementById('c1_jamMasuk').innerText.trim().replace(' WIB', '');
+        const jamOut = document.getElementById('c1_jamSelesai').innerText.trim().replace(' WIB', '');
+        const nopol = document.getElementById('c1_nopol').innerText.trim();
+        const mobil = document.getElementById('c1_mobil').innerText.trim();
+        const km = document.getElementById('c1_km').innerText.trim();
+        const nextService = document.getElementById('c1_nextService').innerText.trim();
+        const noinv = document.getElementById('c1_noInv').innerText.trim();
+        const tgl = document.getElementById('c1_tgl').innerText.trim();
+        const isLunas = document.getElementById('c1_badgeStatus').innerText === 'LUNAS';
+
+        let records = [];
+        const saved = localStorage.getItem(STORAGE_KEY_RECORDS);
+        if (saved) {
+            try {
+                records = JSON.parse(saved);
+            } catch(e) { records = []; }
+        }
+
+        let targetIndex = -1;
+        if (currentRecordIndex >= 0 && records[currentRecordIndex]) {
+            targetIndex = currentRecordIndex;
+        } else {
+            targetIndex = records.findIndex(r => r.noInvoice === noinv || (r.nopol && r.nopol.toUpperCase() === nopol.toUpperCase()));
+        }
+
+        const nowIso = new Date().toISOString();
+        if (targetIndex >= 0) {
+            const rec = records[targetIndex];
+            rec.noInvoice = noinv;
+            rec.pemilik = cust;
+            rec.hp = hp;
+            rec.mekanik = mekanik;
+            rec.jamMasuk = jamIn;
+            rec.jamSelesai = jamOut;
+            rec.nopol = nopol;
+            rec.mobil = mobil;
+            rec.km = km;
+            rec.nextService = nextService;
+            rec.jasa = sumJasa;
+            rec.partIn = sumPart;
+            rec.status = isLunas ? 'Selesai' : 'Proses';
+            rec.items = parsedItems;
+            rec.locked = true;
+            rec.statusKunci = 'TERKUNCI';
+            rec.lockedAt = nowIso;
+            rec.lockedBy = actionName + ' (' + new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}) + ')';
+            rec.unlockedByOwner = false;
+            currentRecordIndex = targetIndex;
+        } else {
+            const newRec = {
+                noInvoice: noinv,
+                tanggal: tgl,
+                jamMasuk: jamIn,
+                jamSelesai: jamOut,
+                nopol: nopol,
+                mobil: mobil,
+                pemilik: cust,
+                hp: hp,
+                mekanik: mekanik,
+                servis: parsedItems.filter(i => i.type === 'jasa').map(i => i.desc).join(', ') || 'Servis Kendaraan',
+                jasa: sumJasa,
+                partIn: sumPart,
+                partOut: Math.round(sumPart * 0.75),
+                pengeluaran: 50000,
+                status: isLunas ? 'Selesai' : 'Proses',
+                km: km,
+                nextService: nextService,
+                items: parsedItems,
+                locked: true,
+                statusKunci = 'TERKUNCI',
+                lockedAt: nowIso,
+                lockedBy: actionName + ' (' + new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}) + ')',
+                unlockedByOwner: false
+            };
+            records.push(newRec);
+            currentRecordIndex = records.length - 1;
+        }
+
+        localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+        setInvoiceLockedState(true);
+    }
+
+    // Modal Otorisasi Owner
+    function promptUnlockWithPIN() {
+        document.getElementById('authOwnerNameDisplay').innerText = settings.namaOwner || 'LEGENDA BIMA MOTOR';
+        document.getElementById('authPinInput').value = '';
+        document.getElementById('authReasonInput').value = '';
+        document.getElementById('ownerAuthModal').style.display = 'flex';
+        setTimeout(() => {
+            const input = document.getElementById('authPinInput');
+            if (input) input.focus();
+        }, 100);
+    }
+
+    function closeOwnerAuthModal() {
+        document.getElementById('ownerAuthModal').style.display = 'none';
+        document.getElementById('ownerAuthForm').reset();
+    }
+
+    function handleOwnerAuthSubmit(e) {
+        e.preventDefault();
+        const pin = document.getElementById('authPinInput').value.trim();
+        const reason = document.getElementById('authReasonInput').value.trim();
+        const expectedPin = settings.pinOwner || '1234';
+
+        if (pin !== expectedPin) {
+            alert('❌ PIN Otorisasi Owner Salah!\n\nPerubahan rincian faktur tidak dapat diizinkan tanpa verifikasi sah dari Owner Bengkel.');
+            document.getElementById('authPinInput').value = '';
+            document.getElementById('authPinInput').focus();
+            return;
+        }
+
+        closeOwnerAuthModal();
+
+        // Update record in localStorage to unlocked with owner permission
+        let records = [];
+        const saved = localStorage.getItem(STORAGE_KEY_RECORDS);
+        if (saved) {
+            try { records = JSON.parse(saved); } catch(e) {}
+        }
+        if (currentRecordIndex >= 0 && records[currentRecordIndex]) {
+            records[currentRecordIndex].locked = false;
+            records[currentRecordIndex].unlockedByOwner = true;
+            records[currentRecordIndex].unlockedReason = reason;
+            records[currentRecordIndex].statusKunci = 'DIBUKA_IZIN_OWNER';
+            localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+        }
+
+        setInvoiceLockedState(false, true, reason);
+        alert(`✅ Otorisasi Owner Berhasil!\n\nFaktur dibuka untuk disunting atas izin Owner Bengkel (${settings.namaOwner}).\nAlasan: ${reason}\n\nSeluruh perubahan akan otomatis disimpan ke database saat Anda mencetak atau mengirimkan invoice kembali.`);
+    }
+
+    // Modal Khusus Ganti PIN Owner
+    function openChangePinModal() {
+        const authModal = document.getElementById('ownerAuthModal');
+        if (authModal) authModal.style.display = 'none';
+
+        const ownerNameElem = document.getElementById('changePinOwnerName');
+        if (ownerNameElem) {
+            ownerNameElem.innerText = settings.namaOwner || 'LEGENDA BIMA MOTOR';
+        }
+        document.getElementById('inputOldPin').value = '';
+        document.getElementById('inputNewPin').value = '';
+        document.getElementById('inputConfirmPin').value = '';
+        document.getElementById('changePinModal').style.display = 'flex';
+        setTimeout(() => {
+            const input = document.getElementById('inputOldPin');
+            if (input) input.focus();
+        }, 100);
+    }
+
+    function closeChangePinModal() {
+        document.getElementById('changePinModal').style.display = 'none';
+    }
+
+    function handleSavePinOwner(e) {
+        e.preventDefault();
+        const oldPin = document.getElementById('inputOldPin').value.trim();
+        const newPin = document.getElementById('inputNewPin').value.trim();
+        const confirmPin = document.getElementById('inputConfirmPin').value.trim();
+
+        // Refresh latest settings from localStorage
+        let currentSettings = { ...settings };
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
+            if (raw) currentSettings = Object.assign({}, currentSettings, JSON.parse(raw));
+        } catch(err) {}
+
+        const expectedPin = currentSettings.pinOwner || '1234';
+
+        if (oldPin !== expectedPin) {
+            alert('❌ PIN Lama / Saat Ini salah!\n\nUntuk alasan keamanan, Anda wajib memasukkan PIN yang benar saat ini sebelum membuat PIN baru.');
+            document.getElementById('inputOldPin').focus();
+            return;
+        }
+
+        if (newPin.length < 4) {
+            alert('❌ PIN Baru minimal 4 karakter!');
+            document.getElementById('inputNewPin').focus();
+            return;
+        }
+
+        if (newPin !== confirmPin) {
+            alert('❌ Konfirmasi PIN Baru tidak cocok dengan PIN Baru!');
+            document.getElementById('inputConfirmPin').focus();
+            return;
+        }
+
+        settings.pinOwner = newPin;
+        currentSettings.pinOwner = newPin;
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(currentSettings));
+
+        closeChangePinModal();
+        alert('✅ PIN Owner Bengkel Berhasil Diubah!\n\nPIN baru Anda sekarang aktif: ' + newPin + '\nPIN ini berlaku untuk mengotorisasi seluruh faktur & transaksi.');
+    }
+
+    function resetPinToDefault() {
+        if (confirm('Apakah Anda yakin ingin mereset PIN Owner Bengkel kembali ke standar awal (1234)?')) {
+            settings.pinOwner = '1234';
+            let currentSettings = { ...settings };
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
+                if (raw) currentSettings = Object.assign({}, currentSettings, JSON.parse(raw));
+            } catch(err) {}
+            currentSettings.pinOwner = '1234';
+            localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(currentSettings));
+            closeChangePinModal();
+            alert('✅ PIN Owner berhasil direset kembali ke standar awal: 1234');
+        }
+    }
+
     function addRow(type) {
+        if (isInvoiceLocked) {
+            alert('Faktur terkunci! Untuk menambah atau merubah rincian faktur harus seizin Owner Bengkel.');
+            return;
+        }
         const tbody = document.getElementById('c1_tbody');
         const tr = document.createElement('tr');
         tr.className = type === 'jasa' ? 'row-jasa' : 'row-part';
@@ -1037,6 +1515,10 @@
     }
 
     function deleteRow(btn) {
+        if (isInvoiceLocked) {
+            alert('Faktur terkunci! Untuk menghapus baris rincian harus seizin Owner Bengkel.');
+            return;
+        }
         const row = btn.closest('tr');
         if (row) {
             row.remove();
@@ -1045,6 +1527,10 @@
     }
 
     function toggleStatusLunas() {
+        if (isInvoiceLocked) {
+            alert('Faktur terkunci! Untuk merubah status pembayaran harus seizin Owner Bengkel.');
+            return;
+        }
         const b1 = document.getElementById('c1_badgeStatus');
         const b2 = document.getElementById('c2_badgeStatus');
         const label = document.getElementById('statusLabel');
@@ -1101,10 +1587,18 @@
     }
 
     function printInvoice() {
+        saveInvoiceToDatabase('Cetak Faktur A4 Rangkap');
         window.print();
+        setTimeout(() => {
+            alert(`✅ Faktur A4 Rangkap berhasil dicetak!\n\nSeluruh perubahan rincian telah tersimpan permanen di database dan faktur telah TERKUNCI.\nUntuk melakukan perubahan selanjutnya harus seizin Owner Bengkel (${settings.namaOwner}).`);
+        }, 500);
     }
 
     function loadSample(variant) {
+        if (isInvoiceLocked) {
+            alert('Faktur terkunci! Untuk mengganti dengan data contoh harus seizin Owner Bengkel.');
+            return;
+        }
         if (variant === 1) {
             // Avanza
             document.getElementById('c1_pelanggan').innerText = 'Bpk. Hendra Wijaya';
@@ -1230,6 +1724,10 @@
     }
 
     function resetInvoice() {
+        if (isInvoiceLocked) {
+            alert('Faktur terkunci! Tidak dapat membersihkan faktur yang telah tersimpan di database tanpa izin Owner.');
+            return;
+        }
         if (confirm('Kosongkan semua isi faktur rangkap ini?')) {
             document.getElementById('c1_pelanggan').innerText = '-';
             document.getElementById('c1_hp').innerText = '-';
@@ -1263,10 +1761,162 @@
         }
     }
 
-    // Auto Parse URL Query params from Dashboard
+    // Auto Parse URL Query params from Dashboard & LocalStorage
     function init() {
+        loadSettings();
+
         const params = new URLSearchParams(window.location.search);
-        if (params.has('nopol')) {
+        let records = [];
+        const saved = localStorage.getItem(STORAGE_KEY_RECORDS);
+        if (saved) {
+            try { records = JSON.parse(saved); } catch(e) {}
+        }
+
+        if (params.has('index')) {
+            currentRecordIndex = parseInt(params.get('index'));
+        } else if (params.has('noinv')) {
+            const noinvParam = params.get('noinv');
+            currentRecordIndex = records.findIndex(r => r.noInvoice === noinvParam);
+        } else if (params.has('nopol')) {
+            const nopolParam = params.get('nopol');
+            currentRecordIndex = records.findIndex(r => r.nopol === nopolParam);
+        }
+
+        let record = (currentRecordIndex >= 0 && records[currentRecordIndex]) ? records[currentRecordIndex] : null;
+
+        if (record) {
+            // Restore from Database Record
+            document.getElementById('c1_nopol').innerText = record.nopol || '-';
+            document.getElementById('c1_mobil').innerText = record.mobil || '-';
+            document.getElementById('c1_pelanggan').innerText = record.pemilik || 'Pelanggan';
+            document.getElementById('c1_mekanik').innerText = record.mekanik || 'Mekanik Bengkel';
+            document.getElementById('c1_jamMasuk').innerText = (record.jamMasuk || record.jam || '08:30') + ' WIB';
+            document.getElementById('c1_jamSelesai').innerText = (record.jamSelesai && record.jamSelesai !== '-' ? record.jamSelesai + ' WIB' : 'Dalam Proses');
+            document.getElementById('c1_noInv').innerText = record.noInvoice || (params.get('noinv') || 'INV/LBM/CAR/001');
+            document.getElementById('c1_tgl').innerText = record.tanggal || (params.get('tgl') || '27 November 2026');
+            if (record.hp) document.getElementById('c1_hp').innerText = record.hp;
+            if (record.km) document.getElementById('c1_km').innerText = record.km;
+            if (record.nextService) document.getElementById('c1_nextService').innerText = record.nextService;
+
+            const b1 = document.getElementById('c1_badgeStatus');
+            const b2 = document.getElementById('c2_badgeStatus');
+            const label = document.getElementById('statusLabel');
+            if (record.status === 'Selesai') {
+                b1.innerText = 'LUNAS';
+                b1.style.background = '#d1fae5'; b1.style.color = '#065f46'; b1.style.borderColor = '#a7f3d0';
+                b2.innerText = 'LUNAS';
+                b2.style.background = '#d1fae5'; b2.style.color = '#065f46'; b2.style.borderColor = '#a7f3d0';
+                label.innerText = 'LUNAS';
+            } else {
+                b1.innerText = 'BELUM LUNAS';
+                b1.style.background = '#fee2e2'; b1.style.color = '#dc2626'; b1.style.borderColor = '#fca5a5';
+                b2.innerText = 'BELUM LUNAS';
+                b2.style.background = '#fee2e2'; b2.style.color = '#dc2626'; b2.style.borderColor = '#fca5a5';
+                label.innerText = 'BELUM LUNAS';
+            }
+
+            // Restore items if saved
+            if (record.items && Array.isArray(record.items) && record.items.length > 0) {
+                const tbody = document.getElementById('c1_tbody');
+                let html = '<tr class="section-header"><td colspan="6">A. BIAYA JASA SERVICE & PERBAIKAN</td></tr>';
+                const jasaItems = record.items.filter(i => i.type === 'jasa');
+                const partItems = record.items.filter(i => i.type === 'part');
+
+                if (jasaItems.length === 0) {
+                    html += `
+                        <tr class="row-jasa">
+                            <td class="text-center">1</td>
+                            <td contenteditable="true">${record.servis || 'Jasa Servis Kendaraan'}</td>
+                            <td class="text-center" contenteditable="true" oninput="syncTable()">1 Paket</td>
+                            <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">${formatNumberOnly(record.jasa || 0)}</td>
+                            <td class="text-right font-mono font-bold row-total">${formatNumberOnly(record.jasa || 0)}</td>
+                            <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                        </tr>
+                    `;
+                } else {
+                    jasaItems.forEach((item, idx) => {
+                        html += `
+                            <tr class="row-jasa">
+                                <td class="text-center">${idx + 1}</td>
+                                <td contenteditable="true" oninput="syncTable()">${item.desc}</td>
+                                <td class="text-center" contenteditable="true" oninput="syncTable()">${item.qty || '1'}</td>
+                                <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">${formatNumberOnly(item.price)}</td>
+                                <td class="text-right font-mono font-bold row-total">${formatNumberOnly(item.total)}</td>
+                                <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                            </tr>
+                        `;
+                    });
+                }
+
+                html += '<tr class="section-header"><td colspan="6">B. SUKU CADANG & PELUMAS (SPAREPARTS)</td></tr>';
+                if (partItems.length === 0) {
+                    html += `
+                        <tr class="row-part">
+                            <td class="text-center">2</td>
+                            <td contenteditable="true">Suku Cadang & Pelumas Pengganti</td>
+                            <td class="text-center" contenteditable="true" oninput="syncTable()">1 Paket</td>
+                            <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">${formatNumberOnly(record.partIn || 0)}</td>
+                            <td class="text-right font-mono font-bold row-total">${formatNumberOnly(record.partIn || 0)}</td>
+                            <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                        </tr>
+                    `;
+                } else {
+                    partItems.forEach((item, idx) => {
+                        html += `
+                            <tr class="row-part">
+                                <td class="text-center">${idx + 1}</td>
+                                <td contenteditable="true" oninput="syncTable()">${item.desc}</td>
+                                <td class="text-center" contenteditable="true" oninput="syncTable()">${item.qty || '1'}</td>
+                                <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">${formatNumberOnly(item.price)}</td>
+                                <td class="text-right font-mono font-bold row-total">${formatNumberOnly(item.total)}</td>
+                                <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                            </tr>
+                        `;
+                    });
+                }
+                tbody.innerHTML = html;
+            } else {
+                // Populate from record summary
+                const jasaVal = parseFloat(record.jasa) || 0;
+                const partVal = parseFloat(record.partIn) || 0;
+                const servisDesc = record.servis || 'Jasa Servis Berkala & Perbaikan Kendaraan';
+                const tbody = document.getElementById('c1_tbody');
+                tbody.innerHTML = `
+                    <tr class="section-header"><td colspan="6">A. BIAYA JASA SERVICE & PERBAIKAN</td></tr>
+                    <tr class="row-jasa">
+                        <td class="text-center">1</td>
+                        <td contenteditable="true">${servisDesc}</td>
+                        <td class="text-center" contenteditable="true" oninput="syncTable()">1 Paket</td>
+                        <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">${formatNumberOnly(jasaVal)}</td>
+                        <td class="text-right font-mono font-bold row-total">${formatNumberOnly(jasaVal)}</td>
+                        <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                    </tr>
+                    <tr class="section-header"><td colspan="6">B. SUKU CADANG & PELUMAS (SPAREPARTS)</td></tr>
+                    <tr class="row-part">
+                        <td class="text-center">2</td>
+                        <td contenteditable="true">Suku Cadang & Pelumas (Sesuai Rincian Pekerjaan)</td>
+                        <td class="text-center" contenteditable="true" oninput="syncTable()">1 Paket</td>
+                        <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">${formatNumberOnly(partVal)}</td>
+                        <td class="text-right font-mono font-bold row-total">${formatNumberOnly(partVal)}</td>
+                        <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                    </tr>
+                `;
+            }
+
+            ['pelanggan', 'hp', 'mekanik', 'jamMasuk', 'jamSelesai', 'nopol', 'mobil', 'noInv', 'tgl'].forEach(f => {
+                const el = document.getElementById('c1_' + f);
+                if (el) syncField(f, el.innerText);
+            });
+
+            // Set Lock State
+            if (record.locked) {
+                setInvoiceLockedState(true);
+            } else if (record.unlockedByOwner) {
+                setInvoiceLockedState(false, true, record.unlockedReason);
+            } else {
+                setInvoiceLockedState(false);
+            }
+        } else if (params.has('nopol')) {
             document.getElementById('c1_nopol').innerText = params.get('nopol');
             document.getElementById('c1_mobil').innerText = params.get('mobil') || '-';
             document.getElementById('c1_pelanggan').innerText = params.get('pemilik') || 'Pelanggan';
@@ -1307,6 +1957,10 @@
                 const el = document.getElementById('c1_' + f);
                 if (el) syncField(f, el.innerText);
             });
+
+            if (params.get('locked') === '1') {
+                setInvoiceLockedState(true);
+            }
         }
 
         syncTable();
@@ -1374,8 +2028,15 @@ Atas Nama : *PT Dutaraya Berjaya*
 
 Terima kasih atas kepercayaan Anda mempercayakan perawatan kendaraan di *LEGENDA BIMA MOTOR*.`;
 
+        // Simpan seluruh perubahan ke database dan kunci invoice
+        saveInvoiceToDatabase('Kirim WhatsApp Customer');
+
         const url = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(msg)}`;
         window.open(url, '_blank');
+
+        setTimeout(() => {
+            alert(`📱 Invoice telah disiapkan untuk dikirim ke WhatsApp!\n\nSeluruh rincian telah tersimpan permanen di database dan faktur telah TERKUNCI.\nUntuk merubah data selanjutnya harus seizin Owner Bengkel (${settings.namaOwner}).`);
+        }, 500);
     }
 
     window.onload = init;
