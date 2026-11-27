@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Harian Service - LEGENDA BIMA MOTOR</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-dark: #172554;
+            --success: #059669;
+            --danger: #dc2626;
+            --amber: #d97706;
+            --slate: #475569;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: #1e293b;
+            padding: 24px;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1520px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header-card {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: white;
+            padding: 24px 30px;
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(30, 58, 138, 0.25);
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-info h1 {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-info p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+
+        .header-sub-meta {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 4px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .header-meta {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .input-date {
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: white;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            outline: none;
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 5px;
+        }
+
+        .kpi-blue::before { background-color: #2563eb; }
+        .kpi-green::before { background-color: var(--success); }
+        .kpi-red::before { background-color: var(--danger); }
+        .kpi-emerald::before { background-color: #0d9488; }
+
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--slate);
+        }
+
+        .kpi-val {
+            font-size: 24px;
+            font-weight: 800;
+            margin-top: 8px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .kpi-blue .kpi-val { color: #1e3a8a; }
+        .kpi-cyan { border-top-color: #0284c7; }
+        .kpi-cyan .kpi-val { color: #0284c7; }
+        .kpi-green .kpi-val { color: var(--success); }
+        .kpi-red .kpi-val { color: var(--danger); }
+        .kpi-emerald .kpi-val { color: #0f766e; }
+
+        .kpi-sub {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        /* Action Toolbar */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+        }
+        .btn-primary:hover { background-color: #1d4ed8; }
+
+        .btn-success {
+            background-color: #059669;
+            color: white;
+        }
+        .btn-success:hover { background-color: #047857; }
+
+        .btn-settings {
+            background-color: #475569;
+            color: white;
+        }
+        .btn-settings:hover { background-color: #334155; }
+
+        .btn-outline {
+            background: white;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+        .btn-outline:hover { background: #f1f5f9; }
+
+        .btn-danger {
+            background: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        .btn-danger:hover { background: #fca5a5; color: white; }
+
+        /* Table Card */
+        .table-card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        th {
+            padding: 12px 14px;
+            font-weight: 700;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid #cbd5e1;
+        }
+
+        th.group-main { background-color: #475569; color: white; }
+        th.group-parts { background-color: #0284c7; color: white; }
+        th.group-income { background-color: #059669; color: white; }
+        th.group-expense { background-color: #dc2626; color: white; }
+        th.group-profit { background-color: #1e3a8a; color: white; }
+
+        th.sub-col {
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+
+        td {
+            padding: 10px 14px;
+            border: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        tbody tr:hover {
+            background-color: #f1f5f9;
+        }
+
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .font-bold { font-weight: 700; }
+
+        .val-part-margin { color: #0284c7; font-weight: 700; background-color: #f0f9ff; }
+        .val-income { color: #047857; font-weight: 700; background-color: #ecfdf5; }
+        .val-expense { color: #b91c1c; font-weight: 700; background-color: #fef2f2; }
+        .val-profit { color: #1e40af; font-weight: 700; background-color: #dbeafe; padding: 4px 8px; border-radius: 6px; }
+
+        .badge-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-selesai { background-color: #d1fae5; color: #065f46; }
+        .badge-proses { background-color: #fef3c7; color: #92400e; }
+        .badge-antri { background-color: #e0e7ff; color: #3730a3; }
+
+        .btn-action-del {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 16px;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .btn-action-del:hover { background: #fee2e2; }
+
+        .btn-action-inv {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1d4ed8;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-action-inv:hover { background: #dbeafe; }
+
+        .btn-action-edit {
+            background: #fef3c7;
+            border: 1px solid #fde68a;
+            color: #b45309;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-action-edit:hover { background: #fde047; }
+
+        /* Modal Overlays & Forms */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 680px;
+            border-radius: 14px;
+            padding: 24px 28px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #1e3a8a;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-section-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: #2563eb;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 16px 0 10px 0;
+            padding-bottom: 4px;
+            border-bottom: 1px dashed #cbd5e1;
+            grid-column: span 2;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .form-full { grid-column: span 2; }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 13px;
+            outline: none;
+        }
+        .form-control:focus { border-color: #2563eb; outline: 2px solid #bfdbfe; }
+
+        .input-hint {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        /* Print Styling */
+        @media print {
+            body { background: white; padding: 0; font-size: 11px; }
+            .header-card { background: white !important; color: black !important; box-shadow: none; border-bottom: 2px solid #000; padding: 10px 0; }
+            .header-info h1 { color: #000; font-size: 20px; }
+            .header-sub-meta { color: #333; }
+            .input-date { color: #000; border: none; }
+            .toolbar, .btn-action-del, .modal-overlay { display: none !important; }
+            .kpi-card { border: 1px solid #000; box-shadow: none; padding: 8px; }
+            .kpi-val { font-size: 16px; color: black !important; }
+            .table-card { border: 1px solid #000; box-shadow: none; }
+            th, td { border: 1px solid #000 !important; padding: 6px 8px; }
+            .val-profit { background: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header-card">
+        <div class="header-info">
+            <h1 id="viewNamaBengkel">🚗 BENGKEL MOBIL "LEGENDA BIMA MOTOR"</h1>
+            <p id="viewSloganBengkel">Service perbaikan kenderaan</p>
+            <div class="header-sub-meta" id="viewKontakBengkel">
+                <span>📍 Alamat: <span id="viewAlamat">Jln kalijamde - Lamnagsari - tambun Selatan</span></span>
+                <span>📞 Telp: <span id="viewTelepon">0218251445</span></span>
+                <span>👤 Pimpinan: <span id="viewOwner">LEGENDA BIMA MOTOR</span></span>
+            </div>
+        </div>
+        <div class="header-meta">
+            <span style="font-weight:600; font-size:13px;">Tanggal Laporan:</span>
+            <input type="date" id="reportDate" class="input-date" onchange="handleDateChange()">
+            <button type="button" class="btn btn-outline" id="btnFilterDate" onclick="toggleDateFilter()" style="padding:6px 12px; font-size:12px; font-weight:700;">📅 Semua Tanggal</button>
+        </div>
+    </div>
+
+    <!-- Summary KPI Cards -->
+    <div class="kpi-grid">
+        <div class="kpi-card kpi-blue">
+            <div class="kpi-label">Mobil Dilayani</div>
+            <div class="kpi-val" id="kpiMobil">0 Unit</div>
+            <div class="kpi-sub" id="kpiMobilSub">0 selesai dikerjakan</div>
+        </div>
+        <div class="kpi-card kpi-cyan">
+            <div class="kpi-label">Tagihan Pelanggan (Kas Masuk)</div>
+            <div class="kpi-val" id="kpiTagihan">Rp 0</div>
+            <div class="kpi-sub">Total Jasa + Jual Sparepart</div>
+        </div>
+        <div class="kpi-card kpi-green">
+            <div class="kpi-label">Pemasukan Bengkel</div>
+            <div class="kpi-val" id="kpiPemasukan">Rp 0</div>
+            <div class="kpi-sub">Jasa Servis + Selisih Jual-Beli Part</div>
+        </div>
+        <div class="kpi-card kpi-red">
+            <div class="kpi-label">Pengeluaran Bengkel</div>
+            <div class="kpi-val" id="kpiPengeluaran">Rp 0</div>
+            <div class="kpi-sub">Total Biaya Pengeluaran (Custom)</div>
+        </div>
+        <div class="kpi-card kpi-emerald">
+            <div class="kpi-label">Keuntungan Bersih Hari Ini</div>
+            <div class="kpi-val" id="kpiKeuntungan">Rp 0</div>
+            <div class="kpi-sub" id="kpiMargin">Margin Bersih: 0.0%</div>
+        </div>
+    </div>
+
+    <!-- Formula Information Banner -->
+    <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-left:4px solid #16a34a; padding:10px 14px; border-radius:8px; margin-bottom:18px; font-size:12.5px; color:#166534; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <div>
+            <strong>📌 Ketentuan Perhitungan Keuangan Bengkel:</strong>
+            <span style="margin-left:6px;"><strong>Pemasukan</strong> = Jasa Service + Selisih Jual & Beli Spareparts | <strong>Pengeluaran</strong> = Custom Sesuai Kebutuhan Bengkel | <strong>Keuntungan Bersih</strong> = Pemasukan - Pengeluaran</span>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="openModal()">➕ Tambah Kendaraan Baru</button>
+            <button class="btn btn-settings" onclick="openSettingsModal()">⚙️ Pengaturan</button>
+            <button class="btn btn-outline" onclick="loadSampleData()">📂 Muat Contoh Data</button>
+            <button class="btn btn-danger" onclick="clearData()">🗑️ Kosongkan Data</button>
+        </div>
+        <div class="btn-group">
+            <a href="Invoice_Customer_A4_Rangkap.html" target="_blank" class="btn btn-outline" style="text-decoration:none; font-weight:700; color:#1e3a8a; border-color:#93c5fd; background:#eff6ff;">🧾 Invoice A4 (Rangkap 2)</a>
+            <a href="Invoice_Customer_A5.html" target="_blank" class="btn btn-outline" style="text-decoration:none;">📄 Invoice A5</a>
+            <button class="btn btn-outline" onclick="window.print()">🖨️ Cetak / PDF</button>
+            <button class="btn btn-success" onclick="exportToCSV()">📥 Download Excel / CSV</button>
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="table-card">
+        <table>
+            <thead>
+                <tr>
+                    <th colspan="8" class="group-main">Data Aktivitas Service Kendaraan</th>
+                    <th colspan="4" class="group-parts">Rincian Jasa & Suku Cadang</th>
+                    <th colspan="1" class="group-income">Pemasukan Bengkel</th>
+                    <th colspan="1" class="group-expense">Pengeluaran Bengkel</th>
+                    <th colspan="4" class="group-profit">Hasil Keuntungan & Status</th>
+                </tr>
+                <tr>
+                    <th class="sub-col">No</th>
+                    <th class="sub-col">Masuk</th>
+                    <th class="sub-col">Selesai</th>
+                    <th class="sub-col">No. Polisi</th>
+                    <th class="sub-col">Mobil & Model</th>
+                    <th class="sub-col">Pelanggan & No. WA</th>
+                    <th class="sub-col">Deskripsi Servis</th>
+                    <th class="sub-col">Mekanik</th>
+
+                    <!-- Rincian Jasa & Part -->
+                    <th class="sub-col">Jasa Servis</th>
+                    <th class="sub-col">Jual Part</th>
+                    <th class="sub-col">Beli Part</th>
+                    <th class="sub-col" style="background:#e0f2fe; color:#0369a1;">Selisih Part</th>
+
+                    <!-- Pemasukan Bengkel (Jasa + Selisih Part) -->
+                    <th class="sub-col" style="background:#d1fae5; color:#065f46;">Pemasukan (Jasa + Selisih)</th>
+
+                    <!-- Pengeluaran Bengkel (Custom) -->
+                    <th class="sub-col" style="background:#fee2e2; color:#991b1b;">Pengeluaran (Custom)</th>
+
+                    <!-- Keuntungan -->
+                    <th class="sub-col" style="background:#dbeafe; color:#1e40af;">Keuntungan Bersih</th>
+                    <th class="sub-col">Margin</th>
+                    <th class="sub-col">Status</th>
+                    <th class="sub-col">Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- Rows will be injected by JavaScript -->
+            </tbody>
+            <tfoot>
+                <tr style="background:#1e3a8a; color:white; font-weight:700;">
+                    <td colspan="8" class="text-right" style="padding:14px; font-size:13px;">TOTAL HARIAN :</td>
+                    <td id="totJasa" class="text-right font-mono">Rp 0</td>
+                    <td id="totPartIn" class="text-right font-mono">Rp 0</td>
+                    <td id="totPartOut" class="text-right font-mono">Rp 0</td>
+                    <td id="totSelisihPart" class="text-right font-mono" style="background:#0284c7; color:white;">Rp 0</td>
+                    <td id="totPemasukan" class="text-right font-mono" style="background:#059669; color:white; font-size:14px;">Rp 0</td>
+                    <td id="totPengeluaran" class="text-right font-mono" style="background:#dc2626; color:white; font-size:14px;">Rp 0</td>
+                    <td id="totUntung" class="text-right font-mono" style="background:#1d4ed8; color:white; font-size:15px;">Rp 0</td>
+                    <td id="totMargin" class="text-center font-mono">0.0%</td>
+                    <td></td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Input Form Transaksi -->
+<div class="modal-overlay" id="entryModal">
+    <div class="modal-content">
+        <div class="modal-title">
+            <span>🚗</span>
+            <span id="modalTitleText">Input Service Kendaraan Baru</span>
+        </div>
+        <form id="serviceForm" onsubmit="handleFormSubmit(event)">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Waktu Mobil Masuk</label>
+                    <input type="time" id="jamMasuk" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Waktu Mobil Selesai</label>
+                    <input type="time" id="jamSelesai" class="form-control" placeholder="Jam selesai">
+                </div>
+                <div class="form-group">
+                    <label>Nomor Polisi (Plat Mobil)</label>
+                    <input type="text" id="nopol" class="form-control" placeholder="Contoh: B 1234 ABC" required>
+                </div>
+                <div class="form-group">
+                    <label>Tipe / Merk Mobil</label>
+                    <input type="text" id="mobil" class="form-control" placeholder="Contoh: Toyota Innova Reborn" required>
+                </div>
+                <div class="form-group">
+                    <label>Nama Pemilik / Pelanggan</label>
+                    <input type="text" id="pemilik" class="form-control" placeholder="Contoh: Bpk. Hendra Wijaya" required>
+                </div>
+                <div class="form-group">
+                    <label style="color:#059669; font-weight:700;">📱 No. WhatsApp Customer</label>
+                    <input type="text" id="hp" class="form-control" placeholder="Contoh: 081298765432">
+                    <div class="input-hint">Nomor tujuan untuk pengiriman invoice lewat WhatsApp</div>
+                </div>
+                <div class="form-group">
+                    <label>Nama Mekanik</label>
+                    <input list="mekanikList" id="mekanik" class="form-control" placeholder="Pilih atau ketik mekanik" required>
+                    <datalist id="mekanikList">
+                        <!-- Populated dynamically from settings -->
+                    </datalist>
+                </div>
+                <div class="form-group form-full">
+                    <label>Deskripsi Servis / Keluhan</label>
+                    <input type="text" id="servis" class="form-control" placeholder="Contoh: Tune up, Ganti Oli Mesin, Kampas Rem Depan" required>
+                </div>
+
+                <div class="form-group">
+                    <label style="color:#059669; font-weight:700;">Biaya Jasa Servis (Rp)</label>
+                    <input type="number" id="jasa" class="form-control" value="0" min="0" required oninput="handleJasaChange(this.value)">
+                    <div class="input-hint" id="komisiHint">Komisi mekanik otomatis dihitung dari jasa</div>
+                </div>
+                <div class="form-group">
+                    <label style="color:#0284c7; font-weight:700;">[Sparepart] Harga Jual ke Pelanggan (Rp)</label>
+                    <input type="number" id="partIn" class="form-control" value="0" min="0" required oninput="updateFormLiveCalc()">
+                </div>
+
+                <div class="form-group">
+                    <label style="color:#64748b; font-weight:700;">[Sparepart] Harga Beli / Modal Toko (Rp)</label>
+                    <input type="number" id="partOut" class="form-control" value="0" min="0" required oninput="updateFormLiveCalc()">
+                </div>
+                <div class="form-group form-full">
+                    <label style="color:#dc2626; font-weight:700;">[Pengeluaran] Biaya Pengeluaran Bengkel (Custom)</label>
+                    <input type="number" id="pengeluaran" class="form-control" value="0" min="0" required oninput="updateFormLiveCalc()" placeholder="Ketik total pengeluaran bengkel untuk mobil ini">
+                    <div class="input-hint">Isi custom sesuai kebutuhan biaya pengerjaan mobil ini (tidak dibagi upah/bahan)</div>
+                </div>
+                <div class="form-group form-full">
+                    <label>Status Kendaraan</label>
+                    <select id="status" class="form-control">
+                        <option value="Selesai">Selesai</option>
+                        <option value="Proses">Sedang Dikerjakan</option>
+                        <option value="Antri">Antri / Tunggu Part</option>
+                    </select>
+                </div>
+
+                <!-- Live Financial Simulation Preview -->
+                <div class="form-full" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px 16px; margin-top:4px;">
+                    <div style="font-weight:800; font-size:12px; color:#1e3a8a; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+                        <span>📊</span><span>Simulasi Keuangan Kendaraan Ini:</span>
+                    </div>
+                    <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:8px; font-size:12px;">
+                        <div>Tagihan Customer (Kasir): <strong id="previewTagihan" style="color:#334155; font-family:'JetBrains Mono', monospace;">Rp 0</strong></div>
+                        <div>Selisih Part (Jual - Beli): <strong id="previewSelisihPart" style="color:#0284c7; font-family:'JetBrains Mono', monospace;">Rp 0</strong></div>
+                        <div>Pemasukan (Jasa + Selisih Part): <strong id="previewPemasukan" style="color:#059669; font-family:'JetBrains Mono', monospace;">Rp 0</strong></div>
+                        <div>Pengeluaran Bengkel (Custom): <strong id="previewPengeluaran" style="color:#dc2626; font-family:'JetBrains Mono', monospace;">Rp 0</strong></div>
+                        <div style="grid-column: span 2; padding-top:8px; border-top:1px dashed #cbd5e1; display:flex; justify-content:space-between; align-items:center;">
+                            <div>Keuntungan Bersih Bengkel: <strong id="previewKeuntungan" style="color:#1e40af; font-size:14px; font-family:'JetBrains Mono', monospace;">Rp 0</strong></div>
+                            <div id="previewMargin" style="font-weight:700; color:#0f766e; font-size:12px; font-family:'JetBrains Mono', monospace;">Margin: 0.0%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan Transaksi</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Pengaturan (Settings) -->
+<div class="modal-overlay" id="settingsModal">
+    <div class="modal-content">
+        <div class="modal-title">
+            <span>⚙️</span>
+            <span>Pengaturan Bengkel & Formula Biaya</span>
+        </div>
+        <form id="settingsForm" onsubmit="handleSaveSettings(event)">
+            <div class="form-grid">
+                <!-- Section 1: Profil Bengkel -->
+                <div class="form-section-title">🏢 Identitas & Profil Bengkel</div>
+
+                <div class="form-group form-full">
+                    <label>Nama Bengkel Mobil</label>
+                    <input type="text" id="cfgNamaBengkel" class="form-control" required>
+                </div>
+                <div class="form-group form-full">
+                    <label>Slogan / Deskripsi Singkat</label>
+                    <input type="text" id="cfgSloganBengkel" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Alamat Bengkel</label>
+                    <input type="text" id="cfgAlamat" class="form-control" placeholder="Jl. Raya Otomotif...">
+                </div>
+                <div class="form-group">
+                    <label>Nomor Telepon / WhatsApp</label>
+                    <input type="text" id="cfgTelepon" class="form-control" placeholder="0812-...">
+                </div>
+                <div class="form-group form-full">
+                    <label>Nama Pemilik / Penanggung Jawab Laporan</label>
+                    <input type="text" id="cfgOwner" class="form-control" placeholder="Bpk. Bima Swanto">
+                </div>
+
+                <!-- Section 2: Parameter Pengeluaran Default -->
+                <div class="form-section-title">💰 Parameter Pengeluaran Default (Custom)</div>
+
+                <div class="form-group form-full">
+                    <label>Default Pengeluaran Bengkel Per Mobil (Rp)</label>
+                    <input type="number" id="cfgPengeluaranDefault" class="form-control" min="0" step="5000" required>
+                    <div class="input-hint">Nilai default pengeluaran saat input servis baru (dapat diubah custom per mobil)</div>
+                </div>
+
+                <!-- Section 3: Daftar Mekanik -->
+                <div class="form-section-title">🔧 Daftar Nama Mekanik (Teknisi)</div>
+
+                <div class="form-group form-full">
+                    <label>Nama-nama Mekanik (Pisahkan dengan koma)</label>
+                    <input type="text" id="cfgMekanikList" class="form-control" placeholder="Agus, Budi, Doni, Bambang">
+                    <div class="input-hint">Nama ini akan muncul otomatis saat input transaksi baru.</div>
+                </div>
+
+                <!-- Section 4: Cadangan Data -->
+                <div class="form-section-title">💾 Cadangan Data & Database SQL</div>
+                <div class="form-group form-full" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline" onclick="backupDataJSON()">📤 Download Cadangan (JSON)</button>
+                    <label class="btn btn-outline" style="margin-bottom:0; cursor:pointer;">
+                        📥 Pulihkan Cadangan
+                        <input type="file" id="restoreFileInput" accept=".json" style="display:none;" onchange="restoreDataJSON(event)">
+                    </label>
+                    <a href="bima_sql.sql" download class="btn btn-success" style="text-decoration:none;">💾 Unduh Database (bima_sql.sql)</a>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px; border-top:1px solid #e2e8f0; padding-top:16px;">
+                <button type="button" class="btn btn-danger" onclick="resetSettingsToDefault()">Reset ke Awal</button>
+                <div style="display:flex; gap:10px;">
+                    <button type="button" class="btn btn-outline" onclick="closeSettingsModal()">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY_RECORDS = 'bima_motor_daily_records';
+    const STORAGE_KEY_SETTINGS = 'bima_motor_settings';
+
+    const DEFAULT_SETTINGS = {
+        namaBengkel: 'LEGENDA BIMA MOTOR',
+        sloganBengkel: 'Service perbaikan kenderaan',
+        alamatBengkel: 'Jln kalijamde - Lamnagsari - tambun Selatan',
+        teleponBengkel: '0218251445',
+        namaOwner: 'LEGENDA BIMA MOTOR',
+        pengeluaranDefault: 0,
+        daftarMekanik: 'Agus, Budi, Doni, Bambang'
+    };
+
+    let records = [];
+    let settings = { ...DEFAULT_SETTINGS };
+
+    // Set today's date
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('reportDate').value = today;
+
+    function formatRupiah(num) {
+        return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function init() {
+        // Load Settings
+        const savedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+        if (savedSettings) {
+            try {
+                settings = Object.assign({}, DEFAULT_SETTINGS, JSON.parse(savedSettings));
+                // Update header values if still pointing to old long report slogan or old sample address
+                if (settings.sloganBengkel && settings.sloganBengkel.includes('Laporan Harian')) {
+                    settings.sloganBengkel = 'Service perbaikan kenderaan';
+                }
+                if (!settings.alamatBengkel || settings.alamatBengkel.includes('Jl. Raya Utama Bengkel')) {
+                    settings.alamatBengkel = 'Jln kalijamde - Lamnagsari - tambun Selatan';
+                }
+                if (!settings.teleponBengkel || settings.teleponBengkel.includes('0812-3456-7890')) {
+                    settings.teleponBengkel = '0218251445';
+                }
+                saveSettings();
+            } catch (e) {
+                settings = { ...DEFAULT_SETTINGS };
+            }
+        } else {
+            saveSettings();
+        }
+        applySettingsToUI();
+
+        // Load Records
+        const savedRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
+        if (savedRecords) {
+            try {
+                records = JSON.parse(savedRecords);
+            } catch (e) {
+                records = [];
+            }
+        }
+        if (records.length === 0) {
+            loadSampleData();
+        } else {
+            const samplePhones = {
+                'B 1423 EKA': '081298765432',
+                'D 1892 AKU': '081387654321',
+                'B 2209 KZR': '081176543210',
+                'F 1045 RT': '085665432109',
+                'B 1158 SOT': '087854321098',
+                'B 2981 JKL': '082143210987'
+            };
+            records.forEach(r => {
+                if (!r.hp) {
+                    if (r.nopol && samplePhones[r.nopol]) {
+                        r.hp = samplePhones[r.nopol];
+                    } else if (r.pemilik) {
+                        const m = r.pemilik.match(/08[0-9]{8,12}/);
+                        if (m) r.hp = m[0];
+                    }
+                }
+            });
+            render();
+        }
+    }
+
+    function applySettingsToUI() {
+        document.getElementById('viewNamaBengkel').innerHTML = `🚗 BENGKEL MOBIL "${settings.namaBengkel}"`;
+        document.getElementById('viewSloganBengkel').innerText = settings.sloganBengkel;
+        document.getElementById('viewAlamat').innerText = settings.alamatBengkel;
+        document.getElementById('viewTelepon').innerText = settings.teleponBengkel;
+        document.getElementById('viewOwner').innerText = settings.namaOwner;
+
+        // Update mechanic datalist
+        const datalist = document.getElementById('mekanikList');
+        datalist.innerHTML = '';
+        const list = settings.daftarMekanik.split(',').map(m => m.trim()).filter(Boolean);
+        list.forEach(name => {
+            const opt = document.createElement('option');
+            opt.value = name;
+            datalist.appendChild(opt);
+        });
+    }
+
+    function saveRecords() {
+        localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+        render();
+    }
+
+    function saveSettings() {
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+        applySettingsToUI();
+    }
+
+    // Modal Pengaturan
+    function openSettingsModal() {
+        document.getElementById('cfgNamaBengkel').value = settings.namaBengkel;
+        document.getElementById('cfgSloganBengkel').value = settings.sloganBengkel;
+        document.getElementById('cfgAlamat').value = settings.alamatBengkel;
+        document.getElementById('cfgTelepon').value = settings.teleponBengkel;
+        document.getElementById('cfgOwner').value = settings.namaOwner;
+        document.getElementById('cfgPengeluaranDefault').value = settings.pengeluaranDefault !== undefined ? settings.pengeluaranDefault : 0;
+        document.getElementById('cfgMekanikList').value = settings.daftarMekanik;
+
+        document.getElementById('settingsModal').style.display = 'flex';
+    }
+
+    function closeSettingsModal() {
+        document.getElementById('settingsModal').style.display = 'none';
+    }
+
+    function handleSaveSettings(e) {
+        e.preventDefault();
+        settings.namaBengkel = document.getElementById('cfgNamaBengkel').value.trim() || DEFAULT_SETTINGS.namaBengkel;
+        settings.sloganBengkel = document.getElementById('cfgSloganBengkel').value.trim() || DEFAULT_SETTINGS.sloganBengkel;
+        settings.alamatBengkel = document.getElementById('cfgAlamat').value.trim();
+        settings.teleponBengkel = document.getElementById('cfgTelepon').value.trim();
+        settings.namaOwner = document.getElementById('cfgOwner').value.trim();
+        settings.pengeluaranDefault = parseFloat(document.getElementById('cfgPengeluaranDefault').value) || 0;
+        settings.daftarMekanik = document.getElementById('cfgMekanikList').value.trim();
+
+        saveSettings();
+        closeSettingsModal();
+        alert('Pengaturan bengkel berhasil disimpan!');
+    }
+
+    function resetSettingsToDefault() {
+        if (confirm('Kembalikan semua pengaturan ke standar awal?')) {
+            settings = { ...DEFAULT_SETTINGS };
+            saveSettings();
+            openSettingsModal();
+        }
+    }
+
+    function handleJasaChange(val) {
+        updateFormLiveCalc();
+    }
+
+    function updateFormLiveCalc() {
+        const jasa = parseFloat(document.getElementById('jasa').value) || 0;
+        const partIn = parseFloat(document.getElementById('partIn').value) || 0;
+        const partOut = parseFloat(document.getElementById('partOut').value) || 0;
+        const pengeluaran = parseFloat(document.getElementById('pengeluaran').value) || 0;
+
+        const selisihPart = partIn - partOut;
+        const tagihanCustomer = jasa + partIn;
+        const pemasukan = jasa + selisihPart;
+        const profit = pemasukan - pengeluaran;
+        const margin = pemasukan > 0 ? ((profit / pemasukan) * 100).toFixed(1) + '%' : '0.0%';
+
+        const elTagihan = document.getElementById('previewTagihan');
+        if (elTagihan) {
+            elTagihan.innerText = formatRupiah(tagihanCustomer);
+            document.getElementById('previewSelisihPart').innerText = formatRupiah(selisihPart);
+            document.getElementById('previewPemasukan').innerText = formatRupiah(pemasukan);
+            document.getElementById('previewPengeluaran').innerText = formatRupiah(pengeluaran);
+            document.getElementById('previewKeuntungan').innerText = formatRupiah(profit);
+            document.getElementById('previewMargin').innerText = `Margin: ${margin}`;
+        }
+    }
+
+    let filterOnlyDate = false;
+
+    function toggleDateFilter() {
+        filterOnlyDate = !filterOnlyDate;
+        const btn = document.getElementById('btnFilterDate');
+        if (filterOnlyDate) {
+            btn.innerText = '📅 Filter: ' + document.getElementById('reportDate').value;
+            btn.style.background = '#dbeafe';
+            btn.style.color = '#1e40af';
+        } else {
+            btn.innerText = '📅 Semua Tanggal';
+            btn.style.background = 'white';
+            btn.style.color = '#334155';
+        }
+        render();
+    }
+
+    function handleDateChange() {
+        filterOnlyDate = true;
+        const btn = document.getElementById('btnFilterDate');
+        btn.innerText = '📅 Filter: ' + document.getElementById('reportDate').value;
+        btn.style.background = '#dbeafe';
+        btn.style.color = '#1e40af';
+        render();
+    }
+
+    function toggleRecordStatus(index) {
+        if (!records[index]) return;
+        records[index].status = records[index].status === 'Selesai' ? 'Proses' : 'Selesai';
+        saveRecords();
+    }
+
+    let editingIndex = -1;
+
+    function editRecord(index) {
+        editingIndex = index;
+        const item = records[index];
+        if (!item) return;
+
+        document.getElementById('modalTitleText').innerText = 'Edit Data Service Kendaraan';
+        document.getElementById('jamMasuk').value = item.jamMasuk || item.jam || '08:30';
+        document.getElementById('jamSelesai').value = (item.jamSelesai && item.jamSelesai !== '-') ? item.jamSelesai : '';
+        document.getElementById('nopol').value = item.nopol || '';
+        document.getElementById('mobil').value = item.mobil || '';
+        document.getElementById('pemilik').value = item.pemilik || '';
+        document.getElementById('hp').value = item.hp || '';
+        document.getElementById('mekanik').value = item.mekanik || '';
+        document.getElementById('servis').value = item.servis || '';
+        document.getElementById('jasa').value = item.jasa || 0;
+        document.getElementById('partIn').value = item.partIn || 0;
+        document.getElementById('partOut').value = item.partOut || 0;
+        
+        // Custom Pengeluaran Bengkel
+        const expVal = item.pengeluaran !== undefined ? item.pengeluaran : ((Number(item.upah) || 0) + (Number(item.bahan) || 0));
+        document.getElementById('pengeluaran').value = expVal;
+        document.getElementById('status').value = item.status || 'Selesai';
+
+        document.getElementById('entryModal').style.display = 'flex';
+        updateFormLiveCalc();
+        document.getElementById('nopol').focus();
+    }
+
+    function render() {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+
+        let totJasa = 0, totPartIn = 0, totPartOut = 0, totSelisihPart = 0;
+        let totTagihan = 0, totPemasukan = 0;
+        let totPengeluaran = 0;
+        let totUntung = 0;
+
+        let displayedRecords = records;
+        if (filterOnlyDate) {
+            const selDate = document.getElementById('reportDate').value;
+            displayedRecords = records.filter(r => (r.tanggal || today) === selDate);
+        }
+
+        if (displayedRecords.length === 0) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td colspan="18" class="text-center" style="padding:28px; color:#64748b; font-size:13px;">
+                Belum ada transaksi servis untuk tanggal ini. Klik <strong>➕ Tambah Kendaraan Baru</strong> atau klik tombol <strong>📅 Semua Tanggal</strong>.
+            </td>`;
+            tbody.appendChild(tr);
+        }
+
+        displayedRecords.forEach((item) => {
+            const index = records.indexOf(item);
+            const jasa = Number(item.jasa) || 0;
+            const partIn = Number(item.partIn) || 0;
+            const partOut = Number(item.partOut) || 0;
+            const selisihPart = partIn - partOut;
+            const tagihanCustomer = jasa + partIn;
+            
+            // Pemasukan = Jasa Service yang dikenakan ditambah selisih jual dan harga beli spareparts
+            const rowPemasukan = jasa + selisihPart;
+
+            // Pengeluaran Custom Sesuai Kebutuhan (tidak dibagi upah & bahan baku)
+            const rowPengeluaran = item.pengeluaran !== undefined ? (Number(item.pengeluaran) || 0) : ((Number(item.upah) || 0) + (Number(item.bahan) || 0));
+
+            const rowProfit = rowPemasukan - rowPengeluaran;
+            const rowMargin = rowPemasukan > 0 ? ((rowProfit / rowPemasukan) * 100).toFixed(1) + '%' : '0.0%';
+
+            totJasa += jasa;
+            totPartIn += partIn;
+            totPartOut += partOut;
+            totSelisihPart += selisihPart;
+            totTagihan += tagihanCustomer;
+            totPemasukan += rowPemasukan;
+
+            totPengeluaran += rowPengeluaran;
+            totUntung += rowProfit;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="text-center font-bold">${index + 1}</td>
+                <td class="text-center font-mono font-bold" style="color:#047857;">${item.jamMasuk || item.jam || '08:30'}</td>
+                <td class="text-center font-mono font-bold" style="color:#1e40af;">${item.jamSelesai || '-'}</td>
+                <td class="font-bold text-center">${item.nopol}</td>
+                <td><strong>${item.mobil}</strong></td>
+                <td>
+                    <strong>${item.pemilik || '-'}</strong>
+                    ${item.hp ? `<br><a href="javascript:void(0)" onclick="sendWhatsAppDirect(${index})" title="Klik untuk kirim Invoice WA" style="color:#047857; text-decoration:none; font-size:11px; font-weight:600; display:inline-flex; align-items:center; gap:3px; margin-top:2px;"><span style="color:#25d366; font-size:12px;">📱</span> ${item.hp}</a>` : ''}
+                </td>
+                <td>${item.servis}</td>
+                <td class="text-center">${item.mekanik}</td>
+
+                <!-- Rincian Jasa & Part -->
+                <td class="text-right font-mono">${formatRupiah(jasa)}</td>
+                <td class="text-right font-mono">${formatRupiah(partIn)}</td>
+                <td class="text-right font-mono">${formatRupiah(partOut)}</td>
+                <td class="text-right font-mono val-part-margin">${formatRupiah(selisihPart)}</td>
+
+                <!-- Pemasukan Bengkel (Jasa + Selisih Part) -->
+                <td class="text-right font-mono val-income">${formatRupiah(rowPemasukan)}</td>
+
+                <!-- Pengeluaran Bengkel (Custom) -->
+                <td class="text-right font-mono val-expense">${formatRupiah(rowPengeluaran)}</td>
+
+                <!-- Profit & Status -->
+                <td class="text-right font-mono"><span class="val-profit">${formatRupiah(rowProfit)}</span></td>
+                <td class="text-center font-mono font-bold">${rowMargin}</td>
+                <td class="text-center">
+                    <span class="badge-status ${item.status === 'Selesai' ? 'badge-selesai' : 'badge-proses'}" 
+                          style="cursor:pointer;" 
+                          onclick="toggleRecordStatus(${index})" 
+                          title="Klik untuk ubah status Selesai / Proses">
+                        ${item.status || 'Selesai'}
+                    </span>
+                </td>
+                <td class="text-center" style="white-space:nowrap;">
+                    <button class="btn-action-wa" onclick="sendWhatsAppDirect(${index})" title="Kirim Invoice ke WhatsApp Customer" style="background:#25d366; color:white; border:none; border-radius:5px; padding:4px 8px; font-size:11px; font-weight:700; cursor:pointer; margin-right:3px; box-shadow:0 1px 2px rgba(0,0,0,0.1);">📱 WA</button>
+                    <button class="btn-action-inv" onclick="printInvoice(${index})" title="Cetak Invoice Customer">🧾 Invoice</button>
+                    <button class="btn-action-edit" onclick="editRecord(${index})" title="Edit Data Kendaraan">✏️ Edit</button>
+                    <button class="btn-action-del" onclick="deleteRecord(${index})" title="Hapus Data">✖</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        // Totals in table
+        document.getElementById('totJasa').innerText = formatRupiah(totJasa);
+        document.getElementById('totPartIn').innerText = formatRupiah(totPartIn);
+        document.getElementById('totPartOut').innerText = formatRupiah(totPartOut);
+        document.getElementById('totSelisihPart').innerText = formatRupiah(totSelisihPart);
+        document.getElementById('totPemasukan').innerText = formatRupiah(totPemasukan);
+
+        document.getElementById('totPengeluaran').innerText = formatRupiah(totPengeluaran);
+
+        document.getElementById('totUntung').innerText = formatRupiah(totUntung);
+        const overallMargin = totPemasukan > 0 ? ((totUntung / totPemasukan) * 100).toFixed(1) + '%' : '0.0%';
+        document.getElementById('totMargin').innerText = overallMargin;
+
+        // KPI Updates
+        document.getElementById('kpiMobil').innerText = displayedRecords.length + ' Unit';
+        const doneCount = displayedRecords.filter(r => r.status === 'Selesai').length;
+        document.getElementById('kpiMobilSub').innerText = `${doneCount} mobil telah rampung`;
+
+        document.getElementById('kpiTagihan').innerText = formatRupiah(totTagihan);
+        document.getElementById('kpiPemasukan').innerText = formatRupiah(totPemasukan);
+        document.getElementById('kpiPengeluaran').innerText = formatRupiah(totPengeluaran);
+        document.getElementById('kpiKeuntungan').innerText = formatRupiah(totUntung);
+        document.getElementById('kpiMargin').innerText = `Margin Bersih: ${overallMargin}`;
+    }
+
+    function openModal() {
+        editingIndex = -1;
+        document.getElementById('modalTitleText').innerText = 'Input Service Kendaraan Baru';
+        document.getElementById('serviceForm').reset();
+        document.getElementById('pengeluaran').value = settings.pengeluaranDefault !== undefined ? settings.pengeluaranDefault : 0;
+        const now = new Date();
+        const currentHM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        document.getElementById('jamMasuk').value = currentHM;
+        document.getElementById('jamSelesai').value = '';
+        document.getElementById('hp').value = '';
+        document.getElementById('entryModal').style.display = 'flex';
+        updateFormLiveCalc();
+        document.getElementById('nopol').focus();
+    }
+
+    function closeModal() {
+        editingIndex = -1;
+        document.getElementById('entryModal').style.display = 'none';
+        document.getElementById('serviceForm').reset();
+    }
+
+    function handleFormSubmit(e) {
+        e.preventDefault();
+        const now = new Date();
+        const defaultHM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const jamIn = document.getElementById('jamMasuk').value || defaultHM;
+        const jamOut = document.getElementById('jamSelesai').value || '-';
+
+        const recordData = {
+            tanggal: document.getElementById('reportDate').value || today,
+            jam: jamIn,
+            jamMasuk: jamIn,
+            jamSelesai: jamOut,
+            nopol: document.getElementById('nopol').value.toUpperCase(),
+            mobil: document.getElementById('mobil').value,
+            pemilik: document.getElementById('pemilik').value,
+            hp: document.getElementById('hp').value.trim(),
+            mekanik: document.getElementById('mekanik').value,
+            servis: document.getElementById('servis').value,
+            jasa: parseFloat(document.getElementById('jasa').value) || 0,
+            partIn: parseFloat(document.getElementById('partIn').value) || 0,
+            partOut: parseFloat(document.getElementById('partOut').value) || 0,
+            pengeluaran: parseFloat(document.getElementById('pengeluaran').value) || 0,
+            status: document.getElementById('status').value
+        };
+
+        if (editingIndex >= 0) {
+            records[editingIndex] = recordData;
+            editingIndex = -1;
+        } else {
+            records.push(recordData);
+        }
+
+        saveRecords();
+        closeModal();
+    }
+
+    function deleteRecord(index) {
+        if (confirm('Yakin ingin menghapus baris data kendaraan ini?')) {
+            records.splice(index, 1);
+            saveRecords();
+        }
+    }
+
+    function printInvoice(index) {
+        const item = records[index];
+        if (!item) return;
+        const invNo = 'INV/LBM/' + (item.nopol || 'CAR').replace(/[^a-zA-Z0-9]/g, '') + '/' + String(index + 1).padStart(3, '0');
+        const dateStr = document.getElementById('reportDate').value;
+        const query = new URLSearchParams({
+            nopol: item.nopol || '',
+            mobil: item.mobil || '',
+            pemilik: item.pemilik || '',
+            hp: item.hp || '',
+            mekanik: item.mekanik || '',
+            servis: item.servis || '',
+            jasa: item.jasa || 0,
+            part: item.partIn || 0,
+            jamMasuk: (item.jamMasuk || item.jam || '08:30') + ' WIB',
+            jamSelesai: (item.jamSelesai && item.jamSelesai !== '-' ? item.jamSelesai + ' WIB' : 'Dalam Proses'),
+            tgl: dateStr,
+            noinv: invNo
+        });
+        window.open('Invoice_Customer_A4_Rangkap.html?' + query.toString(), '_blank');
+    }
+
+    // Fungsi Kirim Invoice langsung via WhatsApp Customer
+    function sendWhatsAppDirect(index) {
+        const item = records[index];
+        if (!item) return;
+
+        let phone = (item.hp || '').replace(/[^0-9]/g, '');
+        if (!phone || phone.length < 5) {
+            const match = (item.pemilik || '').match(/08[0-9]{8,12}/);
+            if (match) {
+                phone = match[0];
+            }
+        }
+
+        if (!phone || phone.length < 5) {
+            const inputPhone = prompt(`Masukkan No. WhatsApp Customer untuk ${item.pemilik || item.nopol}:`, '08');
+            if (!inputPhone) return;
+            phone = inputPhone.replace(/[^0-9]/g, '');
+            item.hp = phone;
+            saveRecords();
+        }
+
+        if (phone.startsWith('0')) {
+            phone = '62' + phone.slice(1);
+        } else if (!phone.startsWith('62')) {
+            phone = '62' + phone;
+        }
+
+        const jasa = Number(item.jasa) || 0;
+        const partIn = Number(item.partIn) || 0;
+        const tagihanCustomer = jasa + partIn;
+        const invNo = 'INV/LBM/' + (item.nopol || 'CAR').replace(/[^a-zA-Z0-9]/g, '') + '/' + String(index + 1).padStart(3, '0');
+        const tglStr = item.tanggal || document.getElementById('reportDate').value || today;
+
+        const msg = 
+`*LEGENDA BIMA MOTOR*
+_Service perbaikan kenderaan_
+Jln kalijamde - Lamnagsari - tambun Selatan | Telp: 0218251445
+--------------------------------------------------
+*FAKTUR / INVOICE SERVICE KENDARAAN*
+No. Invoice : *${invNo}*
+Tanggal : ${tglStr}
+Kepada Yth : *${item.pemilik || 'Pelanggan'}*
+Kendaraan : *${item.mobil || '-'}* (${item.nopol || '-'})
+Waktu Servis : ${item.jamMasuk || item.jam || '08:30'} WIB s/d ${(item.jamSelesai && item.jamSelesai !== '-') ? item.jamSelesai + ' WIB' : 'Selesai'}
+Mekanik : ${item.mekanik || '-'}
+
+*PEKERJAAN & SUKU CADANG:*
+• Servis: ${item.servis || '-'}
+- Biaya Jasa : ${formatRupiah(jasa)}
+- Biaya Spareparts : ${formatRupiah(partIn)}
+--------------------------------------------------
+*TOTAL TAGIHAN : ${formatRupiah(tagihanCustomer)}*
+*STATUS : [ ${item.status === 'Selesai' ? 'LUNAS' : 'SEDANG DIKERJAKAN'} ]*
+--------------------------------------------------
+*PEMBAYARAN DAPAT DITRANSFER KE:*
+Bank Mandiri : *1560023250204*
+Atas Nama : *PT Dutaraya Berjaya*
+
+Terima kasih atas kepercayaan Anda mempercayakan perawatan kendaraan di *LEGENDA BIMA MOTOR*.`;
+
+        const waUrl = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(msg)}`;
+        window.open(waUrl, '_blank');
+    }
+
+    function clearData() {
+        if (confirm('Apakah Anda yakin ingin mengosongkan seluruh data service hari ini?')) {
+            records = [];
+            saveRecords();
+        }
+    }
+
+    function loadSampleData() {
+        records = [
+            {
+                tanggal: today, jamMasuk: '08:30', jamSelesai: '10:45', nopol: 'B 1423 EKA', mobil: 'Toyota Avanza 1.3 G',
+                pemilik: 'Bpk. Hendra Wijaya', hp: '081298765432', servis: 'Tune Up + Ganti Oli & Filter Oli',
+                mekanik: 'Agus', jasa: 250000, partIn: 480000,
+                partOut: 350000, pengeluaran: 95000, status: 'Selesai'
+            },
+            {
+                tanggal: today, jamMasuk: '09:15', jamSelesai: '11:30', nopol: 'D 1892 AKU', mobil: 'Honda CR-V 2.0 Turbo',
+                pemilik: 'Ibu Ratna Kumala', hp: '081387654321', servis: 'Servis Rem 4 Roda + Ganti Kampas Rem',
+                mekanik: 'Budi', jasa: 300000, partIn: 850000,
+                partOut: 620000, pengeluaran: 105000, status: 'Selesai'
+            },
+            {
+                tanggal: today, jamMasuk: '10:00', jamSelesai: '11:45', nopol: 'B 2209 KZR', mobil: 'Mitsubishi Pajero Sport',
+                pemilik: 'Bpk. Wijaya Kusuma', hp: '081176543210', servis: 'Ganti Oli Mesin Diesel + Filter Solar',
+                mekanik: 'Agus', jasa: 200000, partIn: 1150000,
+                partOut: 870000, pengeluaran: 70000, status: 'Selesai'
+            },
+            {
+                tanggal: today, jamMasuk: '11:10', jamSelesai: '13:30', nopol: 'F 1045 RT', mobil: 'Suzuki Ertiga GL',
+                pemilik: 'Sdr. Dimas Prasetyo', hp: '085665432109', servis: 'Kaki-kaki: Ganti Tierod & Link Stabilizer',
+                mekanik: 'Doni', jasa: 350000, partIn: 650000,
+                partOut: 450000, pengeluaran: 125000, status: 'Selesai'
+            },
+            {
+                tanggal: today, jamMasuk: '13:00', jamSelesai: '15:15', nopol: 'B 1158 SOT', mobil: 'Toyota Innova Reborn',
+                pemilik: 'Bpk. Anton Nugroho', hp: '087854321098', servis: 'Servis AC Berkala + Flushing Freon & Filter Kabin',
+                mekanik: 'Bambang', jasa: 400000, partIn: 350000,
+                partOut: 180000, pengeluaran: 155000, status: 'Selesai'
+            },
+            {
+                tanggal: today, jamMasuk: '14:20', jamSelesai: '16:00', nopol: 'B 2981 JKL', mobil: 'Daihatsu Terios R',
+                pemilik: 'Ibu Melinda Sari', hp: '082143210987', servis: 'Ganti Vanbelt, Kuras Radiator & Coolant',
+                mekanik: 'Budi', jasa: 200000, partIn: 320000,
+                partOut: 210000, pengeluaran: 75000, status: 'Selesai'
+            }
+        ];
+        saveRecords();
+    }
+
+    function exportToCSV() {
+        if (records.length === 0) {
+            alert('Belum ada data untuk diekspor!');
+            return;
+        }
+
+        const headers = [
+            'No', 'Waktu Masuk', 'Waktu Selesai', 'No Polisi', 'Merk/Tipe Mobil', 'Pelanggan', 'No. WhatsApp', 'Deskripsi Servis', 'Mekanik',
+            'Jasa Servis (Rp)', 'Harga Jual Part (Rp)', 'Harga Beli Part (Rp)', 'Selisih Part (Rp)',
+            'Pemasukan Bengkel [Jasa+Selisih] (Rp)',
+            'Pengeluaran Bengkel [Custom] (Rp)',
+            'Keuntungan Bersih (Rp)', 'Margin (%)', 'Status'
+        ];
+
+        let csv = '\uFEFF' + headers.join(',') + '\n';
+
+        records.forEach((r, idx) => {
+            const jasa = Number(r.jasa) || 0;
+            const partIn = Number(r.partIn) || 0;
+            const partOut = Number(r.partOut) || 0;
+            const selisihPart = partIn - partOut;
+            const rowPemasukan = jasa + selisihPart;
+            const rowPengeluaran = r.pengeluaran !== undefined ? (Number(r.pengeluaran) || 0) : ((Number(r.upah) || 0) + (Number(r.bahan) || 0));
+            const rowProfit = rowPemasukan - rowPengeluaran;
+            const margin = rowPemasukan > 0 ? ((rowProfit / rowPemasukan) * 100).toFixed(1) + '%' : '0%';
+
+            const row = [
+                idx + 1,
+                `"${r.jamMasuk || r.jam || '08:30'}"`,
+                `"${r.jamSelesai || '-'}"`,
+                `"${r.nopol}"`,
+                `"${r.mobil}"`,
+                `"${r.pemilik || ''}"`,
+                `"${r.hp || ''}"`,
+                `"${r.servis.replace(/"/g, '""')}"`,
+                `"${r.mekanik}"`,
+                jasa,
+                partIn,
+                partOut,
+                selisihPart,
+                rowPemasukan,
+                rowPengeluaran,
+                rowProfit,
+                margin,
+                `"${r.status}"`
+            ];
+            csv += row.join(',') + '\n';
+        });
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const dateStr = document.getElementById('reportDate').value || 'harian';
+        link.href = URL.createObjectURL(blob);
+        link.download = `Laporan_${settings.namaBengkel.replace(/\s+/g, '_')}_${dateStr}.csv`;
+        link.click();
+    }
+
+    function backupDataJSON() {
+        const payload = {
+            settings: settings,
+            records: records,
+            exportDate: new Date().toISOString()
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `Backup_${settings.namaBengkel.replace(/\s+/g, '_')}_${today}.json`;
+        link.click();
+    }
+
+    function restoreDataJSON(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                if (parsed.settings) settings = Object.assign({}, DEFAULT_SETTINGS, parsed.settings);
+                if (parsed.records && Array.isArray(parsed.records)) records = parsed.records;
+                saveSettings();
+                saveRecords();
+                alert('Data dan pengaturan berhasil dipulihkan!');
+                closeSettingsModal();
+            } catch (err) {
+                alert('Gagal membaca file cadangan: Format JSON tidak valid.');
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    window.onload = init;
+</script>
+
+</body>
+</html>

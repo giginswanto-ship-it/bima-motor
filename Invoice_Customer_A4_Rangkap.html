@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice A4 Rangkap (Customer & File) - LEGENDA BIMA MOTOR</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --dark: #0f172a;
+            --slate: #475569;
+            --light: #f8fafc;
+            --border: #cbd5e1;
+            --success: #059669;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        body {
+            background-color: #cbd5e1;
+            padding: 16px;
+            color: #1e293b;
+            font-size: 10px;
+            line-height: 1.35;
+        }
+
+        /* Screen Toolbar */
+        .screen-toolbar {
+            max-width: 297mm;
+            margin: 0 auto 14px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 7px 13px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-primary { background-color: #2563eb; color: white; }
+        .btn-primary:hover { background-color: #1d4ed8; }
+        .btn-outline { background: white; color: #334155; border: 1px solid #cbd5e1; }
+        .btn-outline:hover { background: #f1f5f9; }
+        .btn-success { background: #059669; color: white; }
+        .btn-success:hover { background: #047857; }
+        .btn-danger { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
+        .btn-danger:hover { background: #fca5a5; color: white; }
+
+        .btn-del-item {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 12px;
+            padding: 1px 4px;
+            border-radius: 3px;
+        }
+        .btn-del-item:hover { background: #fee2e2; }
+
+        /* A4 Page Container */
+        .page-a4 {
+            width: 297mm;
+            min-height: 210mm;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            display: flex;
+            position: relative;
+            padding: 6mm 6mm;
+            gap: 0;
+            box-sizing: border-box;
+        }
+
+        /* Side-by-side mode (Default: Landscape 2x A5) */
+        .page-a4.layout-side-by-side {
+            flex-direction: row;
+            justify-content: space-between;
+        }
+
+        /* Top-bottom mode (Portrait Stacked) */
+        .page-a4.layout-stacked {
+            width: 210mm;
+            min-height: 297mm;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 6mm 8mm;
+        }
+
+        /* Invoice Half Column */
+        .invoice-half {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: white;
+            padding: 4mm 6mm 2mm 6mm;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .layout-side-by-side .invoice-half {
+            max-width: 140mm;
+        }
+
+        .layout-stacked .invoice-half {
+            max-width: 100%;
+            min-height: 138mm;
+        }
+
+        /* Perforated Divider Cut Line */
+        .divider-cut {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            user-select: none;
+        }
+
+        .layout-side-by-side .divider-cut {
+            width: 9mm;
+            flex-direction: column;
+            border-left: 1.5px dashed #94a3b8;
+            margin: 0 2mm;
+        }
+
+        .layout-stacked .divider-cut {
+            width: 100%;
+            height: 9mm;
+            flex-direction: row;
+            border-top: 1.5px dashed #94a3b8;
+            margin: 2mm 0;
+        }
+
+        .cut-badge {
+            background: white;
+            color: #64748b;
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding: 4px 6px;
+            border: 1px dashed #cbd5e1;
+            border-radius: 4px;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .layout-side-by-side .cut-badge {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+        }
+
+        /* Copy Header Badge */
+        .copy-banner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2.5px 8px;
+            border-radius: 4px;
+            font-size: 8.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 6px;
+        }
+
+        .banner-customer {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+
+        .banner-file {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        /* Header Bengkel */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 6px;
+            margin-bottom: 7px;
+        }
+
+        .brand-title {
+            font-size: 15px;
+            font-weight: 900;
+            color: var(--primary);
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .brand-sub {
+            font-size: 9.5px;
+            color: #334155;
+            font-weight: 600;
+            margin-top: 1px;
+        }
+
+        .brand-contact {
+            font-size: 8.5px;
+            color: #475569;
+            margin-top: 2px;
+            line-height: 1.35;
+        }
+
+        .inv-meta {
+            text-align: right;
+        }
+
+        .inv-tag {
+            font-size: 14px;
+            font-weight: 900;
+            color: var(--primary);
+            letter-spacing: 1px;
+        }
+
+        .inv-number {
+            font-size: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .inv-date {
+            font-size: 8.5px;
+            color: #64748b;
+            margin-top: 1px;
+        }
+
+        .badge-lunas {
+            display: inline-block;
+            background: #d1fae5;
+            color: #065f46;
+            font-size: 8.5px;
+            font-weight: 800;
+            padding: 1.5px 7px;
+            border-radius: 4px;
+            margin-top: 2px;
+            border: 1px solid #a7f3d0;
+        }
+
+        /* Customer & Vehicle Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            padding: 5px 8px;
+            margin-bottom: 7px;
+            font-size: 8.5px;
+        }
+
+        .info-col-title {
+            font-weight: 800;
+            color: var(--primary);
+            font-size: 8px;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+            border-bottom: 1px solid #cbd5e1;
+            padding-bottom: 1px;
+        }
+
+        .info-row {
+            display: flex;
+            margin-bottom: 1.5px;
+        }
+
+        .info-label {
+            width: 70px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #0f172a;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        /* Items Table */
+        .table-container {
+            flex-grow: 1;
+            margin-bottom: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 8.5px;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 7.5px;
+            letter-spacing: 0.5px;
+            padding: 4px 5px;
+            border: 1px solid var(--primary);
+        }
+
+        td {
+            padding: 3.5px 5px;
+            border: 1px solid #cbd5e1;
+            vertical-align: middle;
+        }
+
+        tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+
+        .section-header td {
+            background-color: #f1f5f9 !important;
+            font-weight: 800;
+            color: var(--primary);
+            font-size: 8px;
+            text-transform: uppercase;
+            padding: 3px 5px;
+        }
+
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .font-bold { font-weight: 700; }
+
+        /* Calculation & Total Box */
+        .summary-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-top: 3px;
+            margin-bottom: 5px;
+        }
+
+        .notes-box {
+            flex: 1;
+            background: #fffbeb;
+            border: 1px dashed #fcd34d;
+            border-radius: 5px;
+            padding: 5px 7px;
+            font-size: 7.8px;
+            color: #92400e;
+            line-height: 1.35;
+        }
+
+        .notes-title {
+            font-weight: 800;
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .total-box {
+            width: 54mm;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 2.5px 6px;
+            font-size: 8.5px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .total-row.grand-total {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 800;
+            font-size: 10px;
+            padding: 4px 6px;
+            border-bottom: none;
+        }
+
+        .grand-total .font-mono {
+            color: #67e8f9;
+        }
+
+        /* Terbilang */
+        .terbilang-box {
+            font-size: 7.5px;
+            font-style: italic;
+            color: #475569;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 2.5px 6px;
+            border-radius: 4px;
+            margin-bottom: 5px;
+        }
+
+        /* Signatures */
+        .footer-signatures {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            text-align: center;
+            font-size: 8px;
+            margin-top: 3px;
+            padding-top: 3px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .sig-box {
+            padding: 0 6px;
+        }
+
+        .sig-title {
+            color: #64748b;
+            font-weight: 600;
+            margin-bottom: 28px;
+        }
+
+        .sig-name {
+            font-weight: 700;
+            color: #0f172a;
+            border-top: 1px dotted #94a3b8;
+            padding-top: 2px;
+            display: inline-block;
+            min-width: 100px;
+        }
+
+        /* Editable visual hints */
+        [contenteditable="true"] {
+            outline: none;
+            transition: background 0.2s;
+        }
+        [contenteditable="true"]:hover {
+            background-color: #fef08a !important;
+            cursor: pointer;
+        }
+        [contenteditable="true"]:focus {
+            background-color: #fef9c3 !important;
+            box-shadow: 0 0 0 1px #ca8a04;
+        }
+
+        /* Media Print Settings */
+        @media print {
+            body {
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .screen-toolbar {
+                display: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .page-a4 {
+                box-shadow: none !important;
+                margin: 0 !important;
+                page-break-after: avoid;
+                page-break-inside: avoid;
+            }
+            .page-a4.layout-side-by-side {
+                width: 297mm !important;
+                height: 210mm !important;
+                max-height: 210mm !important;
+                padding: 5mm 5mm !important;
+            }
+            .page-a4.layout-stacked {
+                width: 210mm !important;
+                height: 297mm !important;
+                max-height: 297mm !important;
+                padding: 5mm 6mm !important;
+            }
+            [contenteditable="true"]:hover, [contenteditable="true"]:focus {
+                background: none !important;
+                box-shadow: none !important;
+            }
+        }
+
+        @page {
+            size: A4 landscape;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+
+<!-- On Screen Toolbar -->
+<div class="screen-toolbar">
+    <div class="btn-group">
+        <button class="btn btn-primary" onclick="printInvoice()">🖨️ Cetak Invoice (A4 Rangkap 2) / Simpan PDF</button>
+        <button class="btn" onclick="sendInvoiceWhatsApp()" style="background:#25d366; color:white; font-weight:700; box-shadow:0 2px 4px rgba(0,0,0,0.15);">📱 Kirim via WhatsApp</button>
+        <button class="btn btn-outline" id="btnLayout" onclick="toggleLayout()">↔️ Mode: Kiri-Kanan (A4 Landscape)</button>
+        <button class="btn btn-outline" onclick="loadSample(1)">🚗 Contoh Avanza</button>
+        <button class="btn btn-outline" onclick="loadSample(2)">🚙 Contoh Innova</button>
+    </div>
+    <div class="btn-group">
+        <button class="btn btn-outline" onclick="toggleStatusLunas()">🏷️ Status: <span id="statusLabel">LUNAS</span></button>
+        <button class="btn btn-success" onclick="addRow('jasa')">➕ Tambah Jasa</button>
+        <button class="btn btn-success" onclick="addRow('part')">➕ Tambah Part</button>
+        <button class="btn btn-danger" onclick="resetInvoice()">🗑️ Bersihkan</button>
+        <a href="Invoice_Customer_A5.html" class="btn btn-outline">📄 Format A5 Tunggal</a>
+        <a href="Aplikasi_Laporan_Bima_Motor.html" class="btn btn-outline">📊 Ke Laporan Harian</a>
+    </div>
+</div>
+
+<!-- A4 Dual-Copy Container -->
+<div class="page-a4 layout-side-by-side" id="pageA4">
+
+    <!-- ==================== LEMBAR 1: CUSTOMER ==================== -->
+    <div class="invoice-half" id="invoiceCopy1">
+        <div>
+            <!-- Banner Indicator -->
+            <div class="copy-banner banner-customer">
+                <span>📄 LEMBAR 1 : UNTUK CUSTOMER (ASLI)</span>
+                <span>LEGENDA BIMA MOTOR</span>
+            </div>
+
+            <!-- Kop Bengkel -->
+            <div class="header">
+                <div>
+                    <div class="brand-title">
+                        <span>🚗</span>
+                        <span contenteditable="true" id="c1_namaBengkel" oninput="syncField('namaBengkel', this.innerText)">LEGENDA BIMA MOTOR</span>
+                    </div>
+                    <div class="brand-sub" contenteditable="true" id="c1_slogan" oninput="syncField('slogan', this.innerText)">Service perbaikan kenderaan</div>
+                    <div class="brand-contact">
+                        <div contenteditable="true" id="c1_alamat" oninput="syncField('alamat', this.innerText)">Jln kalijamde - Lamnagsari - tambun Selatan</div>
+                        <div contenteditable="true" id="c1_kontak" oninput="syncField('kontak', this.innerText)">Telp  0218251445</div>
+                    </div>
+                </div>
+                <div class="inv-meta">
+                    <div class="inv-tag">INVOICE</div>
+                    <div class="inv-number" contenteditable="true" id="c1_noInv" oninput="syncField('noInv', this.innerText)">INV/LBM/2611/042</div>
+                    <div class="inv-date">Tgl: <span contenteditable="true" id="c1_tgl" oninput="syncField('tgl', this.innerText)">27 November 2026</span></div>
+                    <div class="badge-lunas" id="c1_badgeStatus" onclick="toggleStatusLunas()">LUNAS</div>
+                </div>
+            </div>
+
+            <!-- Customer & Vehicle Info -->
+            <div class="info-grid">
+                <div>
+                    <div class="info-col-title">Informasi Pelanggan & Waktu</div>
+                    <div class="info-row">
+                        <span class="info-label">Nama</span>
+                        <span class="info-value">: <strong contenteditable="true" id="c1_pelanggan" oninput="syncField('pelanggan', this.innerText)">Bpk. Hendra Wijaya</strong></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">No. Telp/WA</span>
+                        <span class="info-value">: <span contenteditable="true" id="c1_hp" oninput="syncField('hp', this.innerText)">0812-9876-5432</span></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Mekanik</span>
+                        <span class="info-value">: <span contenteditable="true" id="c1_mekanik" oninput="syncField('mekanik', this.innerText)">Agus & Tim</span></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Waktu Masuk</span>
+                        <span class="info-value">: <strong contenteditable="true" id="c1_jamMasuk" style="color:#047857;" oninput="syncField('jamMasuk', this.innerText)">08:30 WIB</strong></span>
+                    </div>
+                </div>
+                <div>
+                    <div class="info-col-title">Identitas Kendaraan & Selesai</div>
+                    <div class="info-row">
+                        <span class="info-label">No. Polisi</span>
+                        <span class="info-value">: <strong contenteditable="true" id="c1_nopol" oninput="syncField('nopol', this.innerText)">B 1423 EKA</strong></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Mobil / Tipe</span>
+                        <span class="info-value">: <span contenteditable="true" id="c1_mobil" oninput="syncField('mobil', this.innerText)">Toyota Avanza 1.3 G</span></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Odometer (KM)</span>
+                        <span class="info-value">: <span contenteditable="true" id="c1_km" oninput="syncField('km', this.innerText)">78.450 KM</span></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Waktu Selesai</span>
+                        <span class="info-value">: <strong contenteditable="true" id="c1_jamSelesai" style="color:#1e40af;" oninput="syncField('jamSelesai', this.innerText)">11:15 WIB</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items Table -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 18px;">No</th>
+                            <th>Deskripsi Jasa & Suku Cadang</th>
+                            <th style="width: 32px;" class="text-center">Qty</th>
+                            <th style="width: 65px;" class="text-right">Harga (Rp)</th>
+                            <th style="width: 70px;" class="text-right">Total (Rp)</th>
+                            <th style="width: 20px;" class="no-print text-center">✖</th>
+                        </tr>
+                    </thead>
+                    <tbody id="c1_tbody">
+                        <tr class="section-header"><td colspan="6">A. BIAYA JASA SERVICE & PERBAIKAN</td></tr>
+                        <tr class="row-jasa">
+                            <td class="text-center">1</td>
+                            <td contenteditable="true">Tune Up Lengkap + Carbon Clean Mesin</td>
+                            <td class="text-center" contenteditable="true" oninput="syncTable()">1 Paket</td>
+                            <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">150.000</td>
+                            <td class="text-right font-mono font-bold row-total">150.000</td>
+                            <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                        </tr>
+                        <tr class="row-jasa">
+                            <td class="text-center">2</td>
+                            <td contenteditable="true">Jasa Penggantian Oli Mesin & Filter Oli</td>
+                            <td class="text-center" contenteditable="true" oninput="syncTable()">1 Jasa</td>
+                            <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">50.000</td>
+                            <td class="text-right font-mono font-bold row-total">50.000</td>
+                            <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                        </tr>
+                        <tr class="row-jasa">
+                            <td class="text-center">3</td>
+                            <td contenteditable="true">Pembersihan Rem 4 Roda & Throttle Body</td>
+                            <td class="text-center" contenteditable="true" oninput="syncTable()">1 Paket</td>
+                            <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">50.000</td>
+                            <td class="text-right font-mono font-bold row-total">50.000</td>
+                            <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                        </tr>
+
+                        <tr class="section-header"><td colspan="6">B. SUKU CADANG & PELUMAS (SPAREPARTS)</td></tr>
+                        <tr class="row-part">
+                            <td class="text-center">4</td>
+                            <td contenteditable="true">Oli Mesin TMO 10W-40 Synthetic (Galon 4L)</td>
+                            <td class="text-center" contenteditable="true" oninput="syncTable()">1 Galon</td>
+                            <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">360.000</td>
+                            <td class="text-right font-mono font-bold row-total">360.000</td>
+                            <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                        </tr>
+                        <tr class="row-part">
+                            <td class="text-center">5</td>
+                            <td contenteditable="true">Filter Oli Original Toyota Denso</td>
+                            <td class="text-center" contenteditable="true" oninput="syncTable()">1 Pcs</td>
+                            <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">45.000</td>
+                            <td class="text-right font-mono font-bold row-total">45.000</td>
+                            <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                        </tr>
+                        <tr class="row-part">
+                            <td class="text-center">6</td>
+                            <td contenteditable="true">Cairan Cleaner / Karburator & Brake Cleaner</td>
+                            <td class="text-center" contenteditable="true" oninput="syncTable()">2 Kaleng</td>
+                            <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">37.500</td>
+                            <td class="text-right font-mono font-bold row-total">75.000</td>
+                            <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Totals, Notice & Signatures -->
+        <div>
+            <div class="summary-container">
+                <div class="notes-box">
+                    <div class="notes-title">
+                        <span>💳</span>
+                        <span>INFORMASI & PEMBAYARAN</span>
+                    </div>
+                    <div>• Rekomendasi servis berkala pada: <strong id="c1_nextService">83.450 KM / 27 Feb 2027</strong></div>
+                    <div>• Pembayaran ke no rekening <strong>PT Dutaraya Berjaya</strong>:</div>
+                    <div style="font-weight:800; color:#1e3a8a; margin-top:2px;">
+                        No rek Mandiri : 1560023250204
+                    </div>
+                </div>
+
+                <div class="total-box">
+                    <div class="total-row">
+                        <span>Subtotal Jasa</span>
+                        <span class="font-mono" id="c1_subJasa">Rp 250.000</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Subtotal Part</span>
+                        <span class="font-mono" id="c1_subPart">Rp 480.000</span>
+                    </div>
+                    <div class="total-row" style="color:#059669;">
+                        <span>Diskon</span>
+                        <span class="font-mono" contenteditable="true" onblur="syncTable()" id="c1_diskon">Rp 0</span>
+                    </div>
+                    <div class="total-row grand-total">
+                        <span>TOTAL</span>
+                        <span class="font-mono" id="c1_grandTotal">Rp 730.000</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Terbilang -->
+            <div class="terbilang-box">
+                <strong>Terbilang:</strong> <span id="c1_terbilang">Tujuh Ratus Tiga Puluh Ribu Rupiah</span>
+            </div>
+
+            <!-- Signatures -->
+            <div class="footer-signatures">
+                <div class="sig-box">
+                    <div class="sig-title">Pelanggan / Pemilik,</div>
+                    <div class="sig-name" contenteditable="true" id="c1_sigPelanggan">( Bpk. Hendra Wijaya )</div>
+                </div>
+                <div class="sig-box">
+                    <div class="sig-title">Hormat Kami, Kasir Bengkel</div>
+                    <div class="sig-name" contenteditable="true">( LEGENDA BIMA MOTOR )</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DIVIDER CUT LINE ==================== -->
+    <div class="divider-cut" id="dividerCut">
+        <div class="cut-badge">✂ POTONG / GUNTING DI SINI (1 LEMBAR CUSTOMER | 1 LEMBAR ARSIP) ✂</div>
+    </div>
+
+    <!-- ==================== LEMBAR 2: FILE / ARSIP BENGKEL ==================== -->
+    <div class="invoice-half" id="invoiceCopy2">
+        <div>
+            <!-- Banner Indicator -->
+            <div class="copy-banner banner-file">
+                <span>📁 LEMBAR 2 : UNTUK FILE / ARSIP BENGKEL</span>
+                <span>ARSIP KASIR & ADMINISTRASI</span>
+            </div>
+
+            <!-- Kop Bengkel -->
+            <div class="header">
+                <div>
+                    <div class="brand-title">
+                        <span>🚗</span>
+                        <span id="c2_namaBengkel">LEGENDA BIMA MOTOR</span>
+                    </div>
+                    <div class="brand-sub" id="c2_slogan">Service perbaikan kenderaan</div>
+                    <div class="brand-contact">
+                        <div id="c2_alamat">Jln kalijamde - Lamnagsari - tambun Selatan</div>
+                        <div id="c2_kontak">Telp  0218251445</div>
+                    </div>
+                </div>
+                <div class="inv-meta">
+                    <div class="inv-tag">INVOICE</div>
+                    <div class="inv-number" id="c2_noInv">INV/LBM/2611/042</div>
+                    <div class="inv-date">Tgl: <span id="c2_tgl">27 November 2026</span></div>
+                    <div class="badge-lunas" id="c2_badgeStatus">LUNAS</div>
+                </div>
+            </div>
+
+            <!-- Customer & Vehicle Info -->
+            <div class="info-grid">
+                <div>
+                    <div class="info-col-title">Informasi Pelanggan & Waktu</div>
+                    <div class="info-row">
+                        <span class="info-label">Nama</span>
+                        <span class="info-value">: <strong id="c2_pelanggan">Bpk. Hendra Wijaya</strong></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">No. Telp/WA</span>
+                        <span class="info-value">: <span id="c2_hp">0812-9876-5432</span></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Mekanik</span>
+                        <span class="info-value">: <span id="c2_mekanik">Agus & Tim</span></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Waktu Masuk</span>
+                        <span class="info-value">: <strong id="c2_jamMasuk" style="color:#047857;">08:30 WIB</strong></span>
+                    </div>
+                </div>
+                <div>
+                    <div class="info-col-title">Identitas Kendaraan & Selesai</div>
+                    <div class="info-row">
+                        <span class="info-label">No. Polisi</span>
+                        <span class="info-value">: <strong id="c2_nopol">B 1423 EKA</strong></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Mobil / Tipe</span>
+                        <span class="info-value">: <span id="c2_mobil">Toyota Avanza 1.3 G</span></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Odometer (KM)</span>
+                        <span class="info-value">: <span id="c2_km">78.450 KM</span></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Waktu Selesai</span>
+                        <span class="info-value">: <strong id="c2_jamSelesai" style="color:#1e40af;">11:15 WIB</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items Table -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 18px;">No</th>
+                            <th>Deskripsi Jasa & Suku Cadang</th>
+                            <th style="width: 32px;" class="text-center">Qty</th>
+                            <th style="width: 65px;" class="text-right">Harga (Rp)</th>
+                            <th style="width: 70px;" class="text-right">Total (Rp)</th>
+                            <th style="width: 20px;" class="no-print text-center">✖</th>
+                        </tr>
+                    </thead>
+                    <tbody id="c2_tbody">
+                        <!-- Cloned automatically from c1_tbody -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Totals, Notice & Signatures -->
+        <div>
+            <div class="summary-container">
+                <div class="notes-box">
+                    <div class="notes-title">
+                        <span>💳</span>
+                        <span>INFORMASI & PEMBAYARAN</span>
+                    </div>
+                    <div>• Rekomendasi servis berkala pada: <strong id="c2_nextService">83.450 KM / 27 Feb 2027</strong></div>
+                    <div>• Pembayaran ke no rekening <strong>PT Dutaraya Berjaya</strong>:</div>
+                    <div style="font-weight:800; color:#1e3a8a; margin-top:2px;">
+                        No rek Mandiri : 1560023250204
+                    </div>
+                </div>
+
+                <div class="total-box">
+                    <div class="total-row">
+                        <span>Subtotal Jasa</span>
+                        <span class="font-mono" id="c2_subJasa">Rp 250.000</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Subtotal Part</span>
+                        <span class="font-mono" id="c2_subPart">Rp 480.000</span>
+                    </div>
+                    <div class="total-row" style="color:#059669;">
+                        <span>Diskon</span>
+                        <span class="font-mono" id="c2_diskon">Rp 0</span>
+                    </div>
+                    <div class="total-row grand-total">
+                        <span>TOTAL</span>
+                        <span class="font-mono" id="c2_grandTotal">Rp 730.000</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Terbilang -->
+            <div class="terbilang-box">
+                <strong>Terbilang:</strong> <span id="c2_terbilang">Tujuh Ratus Tiga Puluh Ribu Rupiah</span>
+            </div>
+
+            <!-- Signatures -->
+            <div class="footer-signatures">
+                <div class="sig-box">
+                    <div class="sig-title">Pelanggan / Pemilik,</div>
+                    <div class="sig-name" id="c2_sigPelanggan">( Bpk. Hendra Wijaya )</div>
+                </div>
+                <div class="sig-box">
+                    <div class="sig-title">Hormat Kami, Kasir Bengkel</div>
+                    <div class="sig-name">( LEGENDA BIMA MOTOR )</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Numbers to Terbilang in Indonesian
+    function angkaTerbilang(nilai) {
+        nilai = Math.floor(Math.abs(nilai));
+        const huruf = ["", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", "Sebelas"];
+        let bagi = 0;
+
+        if (nilai < 12) {
+            return " " + huruf[nilai];
+        } else if (nilai < 20) {
+            return angkaTerbilang(nilai - 10) + " Belas";
+        } else if (nilai < 100) {
+            bagi = Math.floor(nilai / 10);
+            return angkaTerbilang(bagi) + " Puluh" + angkaTerbilang(nilai % 10);
+        } else if (nilai < 200) {
+            return " Seratus" + angkaTerbilang(nilai - 100);
+        } else if (nilai < 1000) {
+            bagi = Math.floor(nilai / 100);
+            return angkaTerbilang(bagi) + " Ratus" + angkaTerbilang(nilai % 100);
+        } else if (nilai < 2000) {
+            return " Seribu" + angkaTerbilang(nilai - 1000);
+        } else if (nilai < 1000000) {
+            bagi = Math.floor(nilai / 1000);
+            return angkaTerbilang(bagi) + " Ribu" + angkaTerbilang(nilai % 1000);
+        } else if (nilai < 1000000000) {
+            bagi = Math.floor(nilai / 1000000);
+            return angkaTerbilang(bagi) + " Juta" + angkaTerbilang(nilai % 1000000);
+        } else if (nilai < 1000000000000) {
+            bagi = Math.floor(nilai / 1000000000);
+            return angkaTerbilang(bagi) + " Miliar" + angkaTerbilang(nilai % 1000000000);
+        }
+        return "";
+    }
+
+    function parseCleanNumber(text) {
+        if (!text) return 0;
+        const cleaned = text.toString().replace(/[^0-9]/g, '');
+        return parseFloat(cleaned) || 0;
+    }
+
+    function formatRupiah(num) {
+        return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function formatNumberOnly(num) {
+        return Number(num || 0).toLocaleString('id-ID');
+    }
+
+    // Live Sync single fields from Copy 1 to Copy 2
+    function syncField(fieldId, val) {
+        const target = document.getElementById('c2_' + fieldId);
+        if (target) {
+            target.innerText = val;
+        }
+        if (fieldId === 'pelanggan') {
+            document.getElementById('c1_sigPelanggan').innerText = `( ${val} )`;
+            document.getElementById('c2_sigPelanggan').innerText = `( ${val} )`;
+        }
+    }
+
+    // Sync whole table and recalculate
+    function syncTable() {
+        let sumJasa = 0;
+        let sumPart = 0;
+
+        const tbody1 = document.getElementById('c1_tbody');
+        const rows = tbody1.querySelectorAll('tr');
+        let itemIndex = 1;
+
+        rows.forEach(row => {
+            if (row.classList.contains('section-header')) return;
+            const cells = row.querySelectorAll('td');
+            if (cells.length >= 5) {
+                cells[0].innerText = itemIndex++;
+                const qtyText = cells[2].innerText;
+                const qtyNum = parseFloat(qtyText.replace(/[^0-9.]/g, '')) || 1;
+                const priceNum = parseCleanNumber(cells[3].innerText);
+                const totalRow = qtyNum * priceNum;
+                cells[4].innerText = formatNumberOnly(totalRow);
+
+                if (row.classList.contains('row-jasa')) {
+                    sumJasa += totalRow;
+                } else {
+                    sumPart += totalRow;
+                }
+            }
+        });
+
+        const diskon = parseCleanNumber(document.getElementById('c1_diskon').innerText);
+        const grandTotal = Math.max(0, (sumJasa + sumPart) - diskon);
+
+        // Update Copy 1 totals
+        document.getElementById('c1_subJasa').innerText = formatRupiah(sumJasa);
+        document.getElementById('c1_subPart').innerText = formatRupiah(sumPart);
+        document.getElementById('c1_grandTotal').innerText = formatRupiah(grandTotal);
+
+        const terbilangStr = (angkaTerbilang(grandTotal).trim() + " Rupiah");
+        const terbilangFormatted = terbilangStr.charAt(0).toUpperCase() + terbilangStr.slice(1);
+        document.getElementById('c1_terbilang').innerText = terbilangFormatted;
+
+        // Clone table to Copy 2
+        const tbody2 = document.getElementById('c2_tbody');
+        tbody2.innerHTML = tbody1.innerHTML;
+        // Strip interactive buttons or ensure they look clean
+        tbody2.querySelectorAll('.btn-del-item').forEach(btn => btn.remove());
+
+        // Update Copy 2 totals
+        document.getElementById('c2_subJasa').innerText = formatRupiah(sumJasa);
+        document.getElementById('c2_subPart').innerText = formatRupiah(sumPart);
+        document.getElementById('c2_diskon').innerText = document.getElementById('c1_diskon').innerText;
+        document.getElementById('c2_grandTotal').innerText = formatRupiah(grandTotal);
+        document.getElementById('c2_terbilang').innerText = terbilangFormatted;
+
+        // Sync signatures
+        const custName = document.getElementById('c1_pelanggan').innerText;
+        document.getElementById('c1_sigPelanggan').innerText = `( ${custName} )`;
+        document.getElementById('c2_sigPelanggan').innerText = `( ${custName} )`;
+    }
+
+    function addRow(type) {
+        const tbody = document.getElementById('c1_tbody');
+        const tr = document.createElement('tr');
+        tr.className = type === 'jasa' ? 'row-jasa' : 'row-part';
+        tr.innerHTML = `
+            <td class="text-center">•</td>
+            <td contenteditable="true" oninput="syncTable()">${type === 'jasa' ? 'Nama Pekerjaan Jasa...' : 'Nama Sparepart Baru...'}</td>
+            <td class="text-center" contenteditable="true" oninput="syncTable()">1</td>
+            <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">0</td>
+            <td class="text-right font-mono font-bold row-total">0</td>
+            <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+        `;
+
+        if (type === 'jasa') {
+            const sectionB = tbody.querySelectorAll('.section-header')[1];
+            tbody.insertBefore(tr, sectionB);
+        } else {
+            tbody.appendChild(tr);
+        }
+        syncTable();
+    }
+
+    function deleteRow(btn) {
+        const row = btn.closest('tr');
+        if (row) {
+            row.remove();
+            syncTable();
+        }
+    }
+
+    function toggleStatusLunas() {
+        const b1 = document.getElementById('c1_badgeStatus');
+        const b2 = document.getElementById('c2_badgeStatus');
+        const label = document.getElementById('statusLabel');
+
+        if (b1.innerText === 'LUNAS') {
+            b1.innerText = 'BELUM LUNAS';
+            b1.style.background = '#fee2e2';
+            b1.style.color = '#dc2626';
+            b1.style.borderColor = '#fca5a5';
+
+            b2.innerText = 'BELUM LUNAS';
+            b2.style.background = '#fee2e2';
+            b2.style.color = '#dc2626';
+            b2.style.borderColor = '#fca5a5';
+
+            label.innerText = 'BELUM LUNAS';
+        } else {
+            b1.innerText = 'LUNAS';
+            b1.style.background = '#d1fae5';
+            b1.style.color = '#065f46';
+            b1.style.borderColor = '#a7f3d0';
+
+            b2.innerText = 'LUNAS';
+            b2.style.background = '#d1fae5';
+            b2.style.color = '#065f46';
+            b2.style.borderColor = '#a7f3d0';
+
+            label.innerText = 'LUNAS';
+        }
+    }
+
+    let isSideBySide = true;
+
+    function toggleLayout() {
+        const page = document.getElementById('pageA4');
+        const btn = document.getElementById('btnLayout');
+        const styleSheet = document.getElementById('printPageStyle');
+
+        if (isSideBySide) {
+            // Switch to Stacked (Portrait)
+            page.classList.remove('layout-side-by-side');
+            page.classList.add('layout-stacked');
+            btn.innerText = '↕️ Mode: Atas-Bawah (A4 Portrait)';
+            if (styleSheet) styleSheet.innerHTML = '@page { size: A4 portrait; margin: 0; }';
+            isSideBySide = false;
+        } else {
+            // Switch to Side-by-Side (Landscape)
+            page.classList.remove('layout-stacked');
+            page.classList.add('layout-side-by-side');
+            btn.innerText = '↔️ Mode: Kiri-Kanan (A4 Landscape)';
+            if (styleSheet) styleSheet.innerHTML = '@page { size: A4 landscape; margin: 0; }';
+            isSideBySide = true;
+        }
+    }
+
+    function printInvoice() {
+        window.print();
+    }
+
+    function loadSample(variant) {
+        if (variant === 1) {
+            // Avanza
+            document.getElementById('c1_pelanggan').innerText = 'Bpk. Hendra Wijaya';
+            document.getElementById('c1_hp').innerText = '0812-9876-5432';
+            document.getElementById('c1_mekanik').innerText = 'Agus & Tim';
+            document.getElementById('c1_jamMasuk').innerText = '08:30 WIB';
+            document.getElementById('c1_jamSelesai').innerText = '11:15 WIB';
+            document.getElementById('c1_nopol').innerText = 'B 1423 EKA';
+            document.getElementById('c1_mobil').innerText = 'Toyota Avanza 1.3 G';
+            document.getElementById('c1_km').innerText = '78.450 KM';
+            document.getElementById('c1_nextService').innerText = '83.450 KM / 27 Feb 2027';
+
+            const tbody = document.getElementById('c1_tbody');
+            tbody.innerHTML = `
+                <tr class="section-header"><td colspan="6">A. BIAYA JASA SERVICE & PERBAIKAN</td></tr>
+                <tr class="row-jasa">
+                    <td class="text-center">1</td>
+                    <td contenteditable="true">Tune Up Lengkap + Carbon Clean Mesin</td>
+                    <td class="text-center" contenteditable="true" oninput="syncTable()">1 Paket</td>
+                    <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">150.000</td>
+                    <td class="text-right font-mono font-bold row-total">150.000</td>
+                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                </tr>
+                <tr class="row-jasa">
+                    <td class="text-center">2</td>
+                    <td contenteditable="true">Jasa Penggantian Oli Mesin & Filter Oli</td>
+                    <td class="text-center" contenteditable="true" oninput="syncTable()">1 Jasa</td>
+                    <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">50.000</td>
+                    <td class="text-right font-mono font-bold row-total">50.000</td>
+                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                </tr>
+                <tr class="row-jasa">
+                    <td class="text-center">3</td>
+                    <td contenteditable="true">Pembersihan Rem 4 Roda & Throttle Body</td>
+                    <td class="text-center" contenteditable="true" oninput="syncTable()">1 Paket</td>
+                    <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">50.000</td>
+                    <td class="text-right font-mono font-bold row-total">50.000</td>
+                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                </tr>
+                <tr class="section-header"><td colspan="6">B. SUKU CADANG & PELUMAS (SPAREPARTS)</td></tr>
+                <tr class="row-part">
+                    <td class="text-center">4</td>
+                    <td contenteditable="true">Oli Mesin TMO 10W-40 Synthetic (Galon 4L)</td>
+                    <td class="text-center" contenteditable="true" oninput="syncTable()">1 Galon</td>
+                    <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">360.000</td>
+                    <td class="text-right font-mono font-bold row-total">360.000</td>
+                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                </tr>
+                <tr class="row-part">
+                    <td class="text-center">5</td>
+                    <td contenteditable="true">Filter Oli Original Toyota Denso</td>
+                    <td class="text-center" contenteditable="true" oninput="syncTable()">1 Pcs</td>
+                    <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">45.000</td>
+                    <td class="text-right font-mono font-bold row-total">45.000</td>
+                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                </tr>
+                <tr class="row-part">
+                    <td class="text-center">6</td>
+                    <td contenteditable="true">Cairan Cleaner / Karburator & Brake Cleaner</td>
+                    <td class="text-center" contenteditable="true" oninput="syncTable()">2 Kaleng</td>
+                    <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">37.500</td>
+                    <td class="text-right font-mono font-bold row-total">75.000</td>
+                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                </tr>
+            `;
+        } else {
+            // Innova
+            document.getElementById('c1_pelanggan').innerText = 'Bpk. Anton Nugroho';
+            document.getElementById('c1_hp').innerText = '0878-1122-3344';
+            document.getElementById('c1_mekanik').innerText = 'Bambang';
+            document.getElementById('c1_jamMasuk').innerText = '13:00 WIB';
+            document.getElementById('c1_jamSelesai').innerText = '15:15 WIB';
+            document.getElementById('c1_nopol').innerText = 'B 1158 SOT';
+            document.getElementById('c1_mobil').innerText = 'Toyota Innova Reborn 2.4 Diesel';
+            document.getElementById('c1_km').innerText = '92.300 KM';
+            document.getElementById('c1_nextService').innerText = '97.300 KM / 27 Mei 2027';
+
+            const tbody = document.getElementById('c1_tbody');
+            tbody.innerHTML = `
+                <tr class="section-header"><td colspan="6">A. BIAYA JASA SERVICE & PERBAIKAN</td></tr>
+                <tr class="row-jasa">
+                    <td class="text-center">1</td>
+                    <td contenteditable="true">Servis AC Berkala + Flushing Freon Komputer</td>
+                    <td class="text-center" contenteditable="true" oninput="syncTable()">1 Paket</td>
+                    <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">250.000</td>
+                    <td class="text-right font-mono font-bold row-total">250.000</td>
+                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                </tr>
+                <tr class="row-jasa">
+                    <td class="text-center">2</td>
+                    <td contenteditable="true">Pembersihan Evaporator & Fogging Bakteri</td>
+                    <td class="text-center" contenteditable="true" oninput="syncTable()">1 Paket</td>
+                    <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">150.000</td>
+                    <td class="text-right font-mono font-bold row-total">150.000</td>
+                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                </tr>
+                <tr class="section-header"><td colspan="6">B. SUKU CADANG & PELUMAS (SPAREPARTS)</td></tr>
+                <tr class="row-part">
+                    <td class="text-center">3</td>
+                    <td contenteditable="true">Filter AC Kabin Karbon Original Toyota</td>
+                    <td class="text-center" contenteditable="true" oninput="syncTable()">1 Pcs</td>
+                    <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">125.000</td>
+                    <td class="text-right font-mono font-bold row-total">125.000</td>
+                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                </tr>
+                <tr class="row-part">
+                    <td class="text-center">4</td>
+                    <td contenteditable="true">Oli Kompresor ND-Oil 8 + Freon R134a Murni</td>
+                    <td class="text-center" contenteditable="true" oninput="syncTable()">1 Paket</td>
+                    <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">225.000</td>
+                    <td class="text-right font-mono font-bold row-total">225.000</td>
+                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                </tr>
+            `;
+        }
+
+        // Sync all fields to copy 2
+        ['pelanggan', 'hp', 'mekanik', 'jamMasuk', 'jamSelesai', 'nopol', 'mobil', 'km', 'nextService'].forEach(f => {
+            const v = document.getElementById('c1_' + f).innerText;
+            syncField(f, v);
+        });
+        syncTable();
+    }
+
+    function resetInvoice() {
+        if (confirm('Kosongkan semua isi faktur rangkap ini?')) {
+            document.getElementById('c1_pelanggan').innerText = '-';
+            document.getElementById('c1_hp').innerText = '-';
+            document.getElementById('c1_nopol').innerText = '-';
+            document.getElementById('c1_mobil').innerText = '-';
+            document.getElementById('c1_km').innerText = '-';
+
+            const tbody = document.getElementById('c1_tbody');
+            tbody.innerHTML = `
+                <tr class="section-header"><td colspan="6">A. BIAYA JASA SERVICE & PERBAIKAN</td></tr>
+                <tr class="row-jasa">
+                    <td class="text-center">1</td>
+                    <td contenteditable="true">Pekerjaan Servis...</td>
+                    <td class="text-center" contenteditable="true" oninput="syncTable()">1</td>
+                    <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">0</td>
+                    <td class="text-right font-mono font-bold row-total">0</td>
+                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                </tr>
+                <tr class="section-header"><td colspan="6">B. SUKU CADANG & PELUMAS (SPAREPARTS)</td></tr>
+                <tr class="row-part">
+                    <td class="text-center">2</td>
+                    <td contenteditable="true">Sparepart Baru...</td>
+                    <td class="text-center" contenteditable="true" oninput="syncTable()">1</td>
+                    <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">0</td>
+                    <td class="text-right font-mono font-bold row-total">0</td>
+                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                </tr>
+            `;
+            ['pelanggan', 'hp', 'nopol', 'mobil', 'km'].forEach(f => syncField(f, '-'));
+            syncTable();
+        }
+    }
+
+    // Auto Parse URL Query params from Dashboard
+    function init() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('nopol')) {
+            document.getElementById('c1_nopol').innerText = params.get('nopol');
+            document.getElementById('c1_mobil').innerText = params.get('mobil') || '-';
+            document.getElementById('c1_pelanggan').innerText = params.get('pemilik') || 'Pelanggan';
+            document.getElementById('c1_mekanik').innerText = params.get('mekanik') || 'Mekanik Bengkel';
+            if (params.has('jamMasuk')) document.getElementById('c1_jamMasuk').innerText = params.get('jamMasuk');
+            if (params.has('jamSelesai')) document.getElementById('c1_jamSelesai').innerText = params.get('jamSelesai');
+            if (params.has('noinv')) document.getElementById('c1_noInv').innerText = params.get('noinv');
+            if (params.has('tgl')) document.getElementById('c1_tgl').innerText = params.get('tgl');
+            if (params.has('hp')) document.getElementById('c1_hp').innerText = params.get('hp');
+
+            const jasaVal = parseFloat(params.get('jasa')) || 0;
+            const partVal = parseFloat(params.get('part')) || 0;
+            const servisDesc = params.get('servis') || 'Jasa Servis Berkala & Perbaikan Kendaraan';
+
+            const tbody = document.getElementById('c1_tbody');
+            tbody.innerHTML = `
+                <tr class="section-header"><td colspan="6">A. BIAYA JASA SERVICE & PERBAIKAN</td></tr>
+                <tr class="row-jasa">
+                    <td class="text-center">1</td>
+                    <td contenteditable="true">${servisDesc}</td>
+                    <td class="text-center" contenteditable="true" oninput="syncTable()">1 Paket</td>
+                    <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">${formatNumberOnly(jasaVal)}</td>
+                    <td class="text-right font-mono font-bold row-total">${formatNumberOnly(jasaVal)}</td>
+                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                </tr>
+                <tr class="section-header"><td colspan="6">B. SUKU CADANG & PELUMAS (SPAREPARTS)</td></tr>
+                <tr class="row-part">
+                    <td class="text-center">2</td>
+                    <td contenteditable="true">Suku Cadang & Pelumas (Sesuai Rincian Pekerjaan)</td>
+                    <td class="text-center" contenteditable="true" oninput="syncTable()">1 Paket</td>
+                    <td class="text-right font-mono" contenteditable="true" oninput="syncTable()">${formatNumberOnly(partVal)}</td>
+                    <td class="text-right font-mono font-bold row-total">${formatNumberOnly(partVal)}</td>
+                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteRow(this)">✖</button></td>
+                </tr>
+            `;
+
+            ['pelanggan', 'hp', 'mekanik', 'jamMasuk', 'jamSelesai', 'nopol', 'mobil', 'noInv', 'tgl'].forEach(f => {
+                const el = document.getElementById('c1_' + f);
+                if (el) syncField(f, el.innerText);
+            });
+        }
+
+        syncTable();
+    }
+
+    // Fungsi Kirim Invoice Customer via WhatsApp
+    function sendInvoiceWhatsApp() {
+        let phone = document.getElementById('c1_hp').innerText.replace(/[^0-9]/g, '');
+        if (!phone || phone.length < 5) {
+            phone = prompt('Masukkan Nomor WhatsApp Customer (contoh: 081298765432):', '08');
+            if (!phone) return;
+            phone = phone.replace(/[^0-9]/g, '');
+            document.getElementById('c1_hp').innerText = phone;
+            syncField('hp', phone);
+        }
+        if (phone.startsWith('0')) {
+            phone = '62' + phone.slice(1);
+        } else if (!phone.startsWith('62')) {
+            phone = '62' + phone;
+        }
+
+        const cust = document.getElementById('c1_pelanggan').innerText;
+        const nopol = document.getElementById('c1_nopol').innerText;
+        const mobil = document.getElementById('c1_mobil').innerText;
+        const noinv = document.getElementById('c1_noInv').innerText;
+        const tgl = document.getElementById('c1_tgl').innerText;
+        const jamMasuk = document.getElementById('c1_jamMasuk').innerText;
+        const jamSelesai = document.getElementById('c1_jamSelesai').innerText;
+        const grandTotal = document.getElementById('c1_grandTotal').innerText;
+        const status = document.getElementById('c1_badgeStatus').innerText;
+
+        const rows = document.querySelectorAll('#c1_tbody tr');
+        let itemsText = '';
+        rows.forEach(r => {
+            if (!r.classList.contains('section-header')) {
+                const cells = r.querySelectorAll('td');
+                if (cells.length >= 5) {
+                    const desc = cells[1].innerText.trim();
+                    const total = cells[4].innerText.trim();
+                    itemsText += `• ${desc} : Rp ${total}\n`;
+                }
+            }
+        });
+
+        const msg = 
+`*LEGENDA BIMA MOTOR*
+_Service perbaikan kenderaan_
+Jln kalijamde - Lamnagsari - tambun Selatan | Telp: 0218251445
+--------------------------------------------------
+*FAKTUR / INVOICE SERVICE KENDARAAN*
+No. Invoice : *${noinv}*
+Tanggal : ${tgl}
+Kepada Yth : *${cust}*
+Kendaraan : *${mobil}* (${nopol})
+Waktu Servis : ${jamMasuk} s/d ${jamSelesai}
+
+*RINCIAN PEKERJAAN & SUKU CADANG:*
+${itemsText}--------------------------------------------------
+*TOTAL TAGIHAN : ${grandTotal}*
+*STATUS : [ ${status} ]*
+--------------------------------------------------
+*PEMBAYARAN DAPAT DITRANSFER KE:*
+Bank Mandiri : *1560023250204*
+Atas Nama : *PT Dutaraya Berjaya*
+
+Terima kasih atas kepercayaan Anda mempercayakan perawatan kendaraan di *LEGENDA BIMA MOTOR*.`;
+
+        const url = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(msg)}`;
+        window.open(url, '_blank');
+    }
+
+    window.onload = init;
+</script>
+
+<style id="printPageStyle">
+@page {
+    size: A4 landscape;
+    margin: 0;
+}
+</style>
+
+</body>
+</html>
