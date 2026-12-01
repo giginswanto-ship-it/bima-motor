@@ -256,8 +256,24 @@
             vertical-align: middle;
         }
 
-        tbody tr:nth-child(even) {
+        tbody tr.vehicle-odd {
+            background-color: #ffffff;
+        }
+
+        tbody tr.vehicle-even {
             background-color: #f8fafc;
+        }
+
+        tbody tr.vehicle-subtotal-row {
+            background-color: #eff6ff !important;
+            font-weight: 700;
+            font-size: 12px;
+            color: #1e3a8a;
+        }
+
+        tbody tr.vehicle-last-row td,
+        tbody td.vehicle-span-cell {
+            border-bottom: 2px solid #94a3b8;
         }
 
         tbody tr:hover {
@@ -345,7 +361,7 @@
         .modal-content {
             background: white;
             width: 100%;
-            max-width: 680px;
+            max-width: 780px;
             border-radius: 14px;
             padding: 24px 28px;
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
@@ -410,6 +426,218 @@
             margin-top: 4px;
         }
 
+        /* Multi-Point Service / Keluhan Styling */
+        .servis-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .servis-point-badge {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 700;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+
+        .btn-add-point {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #93c5fd;
+            padding: 6px 12px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s;
+        }
+        .btn-add-point:hover {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        .servis-points-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .servis-point-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px;
+            transition: border-color 0.15s;
+        }
+        .servis-point-card:focus-within {
+            border-color: #60a5fa;
+            background: #ffffff;
+        }
+
+        .servis-point-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            padding-bottom: 7px;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+
+        .servis-point-header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .servis-point-num {
+            padding: 2px 9px;
+            border-radius: 6px;
+            background: #1e3a8a;
+            color: white;
+            font-weight: 800;
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .servis-point-mini-calc {
+            font-size: 11px;
+            color: #475569;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+        }
+
+        .servis-point-prices {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .servis-point-field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .btn-remove-point {
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #dc2626;
+            font-weight: 700;
+            font-size: 11px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s;
+        }
+        .btn-remove-point:hover:not(:disabled) {
+            background: #dc2626;
+            color: white;
+            border-color: #dc2626;
+        }
+        .btn-remove-point:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .points-total-bar {
+            margin-top: 10px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 10px 14px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .points-total-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .points-total-label {
+            font-size: 11px;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .points-total-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .servis-footer-action {
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        td.td-servis {
+            white-space: normal;
+            min-width: 220px;
+            max-width: 340px;
+        }
+
+        .point-num-pill {
+            display: inline-block;
+            min-width: 20px;
+            padding: 1px 5px;
+            margin-right: 5px;
+            border-radius: 4px;
+            background: #e0e7ff;
+            color: #1e3a8a;
+            font-weight: 800;
+            font-size: 11px;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .servis-count-badge {
+            display: inline-block;
+            margin-left: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #1d4ed8;
+            background: #dbeafe;
+            border: 1px solid #93c5fd;
+            padding: 1px 7px;
+            border-radius: 9999px;
+        }
+
+        @media (max-width: 640px) {
+            .servis-point-prices,
+            .points-total-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+
         /* Print Styling */
         @media print {
             body { background: white; padding: 0; font-size: 11px; }
@@ -417,7 +645,7 @@
             .header-info h1 { color: #000; font-size: 20px; }
             .header-sub-meta { color: #333; }
             .input-date { color: #000; border: none; }
-            .toolbar, .btn-action-del, .modal-overlay { display: none !important; }
+            .toolbar, .btn-action-del, .modal-overlay, .servis-count-badge { display: none !important; }
             .kpi-card { border: 1px solid #000; box-shadow: none; padding: 8px; }
             .kpi-val { font-size: 16px; color: black !important; }
             .table-card { border: 1px solid #000; box-shadow: none; }
@@ -604,23 +832,31 @@
                     </datalist>
                 </div>
                 <div class="form-group form-full">
-                    <label>Deskripsi Servis / Keluhan</label>
-                    <input type="text" id="servis" class="form-control" placeholder="Contoh: Tune up, Ganti Oli Mesin, Kampas Rem Depan" required>
-                </div>
+                    <div class="servis-header-row">
+                        <label style="margin-bottom:0;">Rincian Service / Keluhan, Jasa &amp; Spareparts <span id="servisPointCount" class="servis-point-badge">1 Service</span></label>
+                        <button type="button" class="btn-add-point" onclick="addServicePoint({}, true)">➕ Tambah Service</button>
+                    </div>
+                    <div id="servisPointsContainer" class="servis-points-list"></div>
+                    <div class="servis-footer-action">
+                        <div class="input-hint" style="margin-top:0;">Setiap service memiliki biaya jasa &amp; harga sparepart masing-masing. Total dihitung otomatis.</div>
+                        <button type="button" class="btn-add-point" onclick="addServicePoint({}, true)">➕ Tambah Service Lain</button>
+                    </div>
 
-                <div class="form-group">
-                    <label style="color:#059669; font-weight:700;">Biaya Jasa Servis (Rp)</label>
-                    <input type="number" id="jasa" class="form-control" value="0" min="0" required oninput="handleJasaChange(this.value)">
-                    <div class="input-hint" id="komisiHint">Komisi mekanik otomatis dihitung dari jasa</div>
-                </div>
-                <div class="form-group">
-                    <label style="color:#0284c7; font-weight:700;">[Sparepart] Harga Jual ke Pelanggan (Rp)</label>
-                    <input type="number" id="partIn" class="form-control" value="0" min="0" required oninput="updateFormLiveCalc()">
-                </div>
-
-                <div class="form-group">
-                    <label style="color:#64748b; font-weight:700;">[Sparepart] Harga Beli / Modal Toko (Rp)</label>
-                    <input type="number" id="partOut" class="form-control" value="0" min="0" required oninput="updateFormLiveCalc()">
+                    <!-- Auto-summed totals across all service points -->
+                    <div class="points-total-bar">
+                        <div class="points-total-item">
+                            <span class="points-total-label">Total Biaya Jasa Servis</span>
+                            <span class="points-total-val" id="sumFormJasa" style="color:#059669;">Rp 0</span>
+                        </div>
+                        <div class="points-total-item">
+                            <span class="points-total-label">Total Harga Jual Sparepart</span>
+                            <span class="points-total-val" id="sumFormPartIn" style="color:#0284c7;">Rp 0</span>
+                        </div>
+                        <div class="points-total-item">
+                            <span class="points-total-label">Total Harga Beli / Modal Part</span>
+                            <span class="points-total-val" id="sumFormPartOut" style="color:#475569;">Rp 0</span>
+                        </div>
+                    </div>
                 </div>
                 <div class="form-group form-full">
                     <label style="color:#dc2626; font-weight:700;">[Pengeluaran] Biaya Pengeluaran Bengkel (Custom)</label>
@@ -761,6 +997,191 @@
         return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
     }
 
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function getServisPoints(item) {
+        if (!item) return [];
+        if (Array.isArray(item.servisList) && item.servisList.length > 0) {
+            const first = item.servisList[0];
+            if (typeof first === 'object' && first !== null) {
+                return item.servisList
+                    .map(p => ({
+                        deskripsi: String(p.deskripsi || p.servis || '').trim(),
+                        jasa: Number(p.jasa) || 0,
+                        partIn: Number(p.partIn) || 0,
+                        partOut: Number(p.partOut) || 0
+                    }))
+                    .filter(p => p.deskripsi || p.jasa || p.partIn || p.partOut);
+            }
+            // Backward compatibility: array of plain strings
+            const cleanStrings = item.servisList.map(s => String(s || '').trim()).filter(Boolean);
+            return cleanStrings.map((desc, idx) => ({
+                deskripsi: desc,
+                jasa: idx === 0 ? (Number(item.jasa) || 0) : 0,
+                partIn: idx === 0 ? (Number(item.partIn) || 0) : 0,
+                partOut: idx === 0 ? (Number(item.partOut) || 0) : 0
+            }));
+        }
+        if (typeof item.servis === 'string' && item.servis.trim()) {
+            return [{
+                deskripsi: item.servis.trim(),
+                jasa: Number(item.jasa) || 0,
+                partIn: Number(item.partIn) || 0,
+                partOut: Number(item.partOut) || 0
+            }];
+        }
+        return [];
+    }
+
+    function getRecordTotals(item) {
+        const points = getServisPoints(item);
+        if (points.length > 0) {
+            const jasa = points.reduce((sum, p) => sum + (Number(p.jasa) || 0), 0);
+            const partIn = points.reduce((sum, p) => sum + (Number(p.partIn) || 0), 0);
+            const partOut = points.reduce((sum, p) => sum + (Number(p.partOut) || 0), 0);
+            return { points, jasa, partIn, partOut };
+        }
+        return {
+            points: [],
+            jasa: Number(item && item.jasa) || 0,
+            partIn: Number(item && item.partIn) || 0,
+            partOut: Number(item && item.partOut) || 0
+        };
+    }
+
+    function formatServisPlain(item) {
+        const points = getServisPoints(item);
+        if (points.length === 0) return '-';
+        if (points.length === 1) return points[0].deskripsi;
+        return points.map((p, i) => `${i + 1}. ${p.deskripsi}`).join('; ');
+    }
+
+    function addServicePoint(pointData = {}, shouldFocus = false) {
+        const container = document.getElementById('servisPointsContainer');
+        if (!container) return;
+
+        const data = (typeof pointData === 'string')
+            ? { deskripsi: pointData, jasa: 0, partIn: 0, partOut: 0 }
+            : (pointData || {});
+
+        const card = document.createElement('div');
+        card.className = 'servis-point-card';
+        card.innerHTML = `
+            <div class="servis-point-card-header">
+                <div class="servis-point-header-left">
+                    <span class="servis-point-num">Service #1</span>
+                    <span class="servis-point-mini-calc">Tagihan: Rp 0 | Selisih Part: Rp 0</span>
+                </div>
+                <button type="button" class="btn-remove-point" onclick="removeServicePoint(this)" title="Hapus service ini">✖ Hapus</button>
+            </div>
+            <div class="servis-point-field">
+                <label style="color:#1e293b;">Deskripsi Servis / Keluhan</label>
+                <input type="text" class="form-control point-desc" required>
+            </div>
+            <div class="servis-point-prices">
+                <div class="servis-point-field">
+                    <label style="color:#059669;">Biaya Jasa (Rp)</label>
+                    <input type="number" class="form-control point-jasa" value="0" min="0" required oninput="updateFormLiveCalc()">
+                </div>
+                <div class="servis-point-field">
+                    <label style="color:#0284c7;">Jual Sparepart (Rp)</label>
+                    <input type="number" class="form-control point-part-in" value="0" min="0" required oninput="updateFormLiveCalc()">
+                </div>
+                <div class="servis-point-field">
+                    <label style="color:#64748b;">Beli / Modal Part (Rp)</label>
+                    <input type="number" class="form-control point-part-out" value="0" min="0" required oninput="updateFormLiveCalc()">
+                </div>
+            </div>
+        `;
+
+        const descInput = card.querySelector('.point-desc');
+        descInput.value = data.deskripsi || '';
+        card.querySelector('.point-jasa').value = data.jasa !== undefined ? data.jasa : 0;
+        card.querySelector('.point-part-in').value = data.partIn !== undefined ? data.partIn : 0;
+        card.querySelector('.point-part-out').value = data.partOut !== undefined ? data.partOut : 0;
+
+        container.appendChild(card);
+        renumberServicePoints();
+        updateFormLiveCalc();
+
+        if (shouldFocus) {
+            descInput.focus();
+            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    }
+
+    function removeServicePoint(btn) {
+        const container = document.getElementById('servisPointsContainer');
+        if (!container) return;
+        const cards = container.querySelectorAll('.servis-point-card');
+        if (cards.length <= 1) return;
+        const card = btn.closest('.servis-point-card');
+        if (card) {
+            card.remove();
+            renumberServicePoints();
+            updateFormLiveCalc();
+        }
+    }
+
+    function renumberServicePoints() {
+        const container = document.getElementById('servisPointsContainer');
+        if (!container) return;
+        const cards = container.querySelectorAll('.servis-point-card');
+        const placeholders = [
+            'Contoh: Tune Up Lengkap Mesin',
+            'Contoh: Ganti Oli Mesin & Filter Oli',
+            'Contoh: Servis Rem / Ganti Kampas Rem'
+        ];
+
+        cards.forEach((card, idx) => {
+            const numEl = card.querySelector('.servis-point-num');
+            const descEl = card.querySelector('.point-desc');
+            const delBtn = card.querySelector('.btn-remove-point');
+            if (numEl) numEl.innerText = `Service #${idx + 1}`;
+            if (descEl) {
+                descEl.placeholder = placeholders[idx] || `Deskripsi service / keluhan #${idx + 1}...`;
+                descEl.required = true;
+            }
+            if (delBtn) {
+                delBtn.disabled = (cards.length <= 1);
+            }
+        });
+
+        const countBadge = document.getElementById('servisPointCount');
+        if (countBadge) {
+            countBadge.innerText = `${cards.length} Service`;
+        }
+    }
+
+    function resetServicePoints(points = [{}]) {
+        const container = document.getElementById('servisPointsContainer');
+        if (!container) return;
+        container.innerHTML = '';
+        const list = (Array.isArray(points) && points.length > 0) ? points : [{}];
+        list.forEach(p => addServicePoint(p, false));
+    }
+
+    function collectServicePoints() {
+        const container = document.getElementById('servisPointsContainer');
+        if (!container) return [];
+        const cards = container.querySelectorAll('.servis-point-card');
+        return Array.from(cards)
+            .map(card => ({
+                deskripsi: (card.querySelector('.point-desc')?.value || '').trim(),
+                jasa: parseFloat(card.querySelector('.point-jasa')?.value) || 0,
+                partIn: parseFloat(card.querySelector('.point-part-in')?.value) || 0,
+                partOut: parseFloat(card.querySelector('.point-part-out')?.value) || 0
+            }))
+            .filter(p => p.deskripsi !== '');
+    }
+
     function init() {
         // Load Settings
         const savedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
@@ -893,10 +1314,39 @@
     }
 
     function updateFormLiveCalc() {
-        const jasa = parseFloat(document.getElementById('jasa').value) || 0;
-        const partIn = parseFloat(document.getElementById('partIn').value) || 0;
-        const partOut = parseFloat(document.getElementById('partOut').value) || 0;
-        const pengeluaran = parseFloat(document.getElementById('pengeluaran').value) || 0;
+        const container = document.getElementById('servisPointsContainer');
+        let jasa = 0;
+        let partIn = 0;
+        let partOut = 0;
+
+        if (container) {
+            const cards = container.querySelectorAll('.servis-point-card');
+            cards.forEach(card => {
+                const pJasa = parseFloat(card.querySelector('.point-jasa')?.value) || 0;
+                const pIn = parseFloat(card.querySelector('.point-part-in')?.value) || 0;
+                const pOut = parseFloat(card.querySelector('.point-part-out')?.value) || 0;
+                const pSelisih = pIn - pOut;
+                const pTagihan = pJasa + pIn;
+
+                jasa += pJasa;
+                partIn += pIn;
+                partOut += pOut;
+
+                const miniEl = card.querySelector('.servis-point-mini-calc');
+                if (miniEl) {
+                    miniEl.innerText = `Tagihan: ${formatRupiah(pTagihan)} | Selisih Part: ${formatRupiah(pSelisih)}`;
+                }
+            });
+        }
+
+        const elSumJasa = document.getElementById('sumFormJasa');
+        if (elSumJasa) {
+            elSumJasa.innerText = formatRupiah(jasa);
+            document.getElementById('sumFormPartIn').innerText = formatRupiah(partIn);
+            document.getElementById('sumFormPartOut').innerText = formatRupiah(partOut);
+        }
+
+        const pengeluaran = parseFloat(document.getElementById('pengeluaran')?.value) || 0;
 
         const selisihPart = partIn - partOut;
         const tagihanCustomer = jasa + partIn;
@@ -962,10 +1412,8 @@
         document.getElementById('pemilik').value = item.pemilik || '';
         document.getElementById('hp').value = item.hp || '';
         document.getElementById('mekanik').value = item.mekanik || '';
-        document.getElementById('servis').value = item.servis || '';
-        document.getElementById('jasa').value = item.jasa || 0;
-        document.getElementById('partIn').value = item.partIn || 0;
-        document.getElementById('partOut').value = item.partOut || 0;
+        const existingPoints = getServisPoints(item);
+        resetServicePoints(existingPoints.length > 0 ? existingPoints : [{}]);
         
         // Custom Pengeluaran Bengkel
         const expVal = item.pengeluaran !== undefined ? item.pengeluaran : ((Number(item.upah) || 0) + (Number(item.bahan) || 0));
@@ -1000,11 +1448,19 @@
             tbody.appendChild(tr);
         }
 
-        displayedRecords.forEach((item) => {
+        displayedRecords.forEach((item, displayIdx) => {
             const index = records.indexOf(item);
-            const jasa = Number(item.jasa) || 0;
-            const partIn = Number(item.partIn) || 0;
-            const partOut = Number(item.partOut) || 0;
+            const totals = getRecordTotals(item);
+            const points = totals.points.length > 0 ? totals.points : [{
+                deskripsi: item.servis || '-',
+                jasa: totals.jasa,
+                partIn: totals.partIn,
+                partOut: totals.partOut
+            }];
+
+            const jasa = totals.jasa;
+            const partIn = totals.partIn;
+            const partOut = totals.partOut;
             const selisihPart = partIn - partOut;
             const tagihanCustomer = jasa + partIn;
             
@@ -1027,51 +1483,96 @@
             totPengeluaran += rowPengeluaran;
             totUntung += rowProfit;
 
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td class="text-center font-bold">${index + 1}</td>
-                <td class="text-center font-mono font-bold" style="color:#047857;">${item.jamMasuk || item.jam || '08:30'}</td>
-                <td class="text-center font-mono font-bold" style="color:#1e40af;">${item.jamSelesai || '-'}</td>
-                <td class="font-bold text-center">${item.nopol}</td>
-                <td><strong>${item.mobil}</strong></td>
-                <td>
-                    <strong>${item.pemilik || '-'}</strong>
-                    ${item.hp ? `<br><a href="javascript:void(0)" onclick="sendWhatsAppDirect(${index})" title="Klik untuk kirim Invoice WA" style="color:#047857; text-decoration:none; font-size:11px; font-weight:600; display:inline-flex; align-items:center; gap:3px; margin-top:2px;"><span style="color:#25d366; font-size:12px;">📱</span> ${item.hp}</a>` : ''}
-                </td>
-                <td>${item.servis}</td>
-                <td class="text-center">${item.mekanik}</td>
+            const isMulti = points.length > 1;
+            const totalRowSpan = isMulti ? points.length + 1 : 1;
+            const spanAttr = totalRowSpan > 1 ? ` rowspan="${totalRowSpan}"` : '';
+            const spanClass = 'vehicle-span-cell';
+            const groupStripe = (displayIdx % 2 === 0) ? 'vehicle-odd' : 'vehicle-even';
 
-                <!-- Rincian Jasa & Part -->
-                <td class="text-right font-mono">${formatRupiah(jasa)}</td>
-                <td class="text-right font-mono">${formatRupiah(partIn)}</td>
-                <td class="text-right font-mono">${formatRupiah(partOut)}</td>
-                <td class="text-right font-mono val-part-margin">${formatRupiah(selisihPart)}</td>
+            points.forEach((pt, pIdx) => {
+                const pJasa = Number(pt.jasa) || 0;
+                const pPartIn = Number(pt.partIn) || 0;
+                const pPartOut = Number(pt.partOut) || 0;
+                const pSelisih = pPartIn - pPartOut;
+                const pPemasukan = pJasa + pSelisih;
 
-                <!-- Pemasukan Bengkel (Jasa + Selisih Part) -->
-                <td class="text-right font-mono val-income">${formatRupiah(rowPemasukan)}</td>
+                const tr = document.createElement('tr');
+                tr.className = groupStripe + ((!isMulti && pIdx === points.length - 1) ? ' vehicle-last-row' : '');
 
-                <!-- Pengeluaran Bengkel (Custom) -->
-                <td class="text-right font-mono val-expense">${formatRupiah(rowPengeluaran)}</td>
+                const descHtml = isMulti
+                    ? `<span class="point-num-pill">${pIdx + 1}</span>${escapeHtml(pt.deskripsi)}`
+                    : escapeHtml(pt.deskripsi);
 
-                <!-- Profit & Status -->
-                <td class="text-right font-mono"><span class="val-profit">${formatRupiah(rowProfit)}</span></td>
-                <td class="text-center font-mono font-bold">${rowMargin}</td>
-                <td class="text-center">
-                    <span class="badge-status ${item.status === 'Selesai' ? 'badge-selesai' : 'badge-proses'}" 
-                          style="cursor:pointer;" 
-                          onclick="toggleRecordStatus(${index})" 
-                          title="Klik untuk ubah status Selesai / Proses">
-                        ${item.status || 'Selesai'}
-                    </span>
-                </td>
-                <td class="text-center" style="white-space:nowrap;">
-                    <button class="btn-action-wa" onclick="sendWhatsAppDirect(${index})" title="Kirim Invoice ke WhatsApp Customer" style="background:#25d366; color:white; border:none; border-radius:5px; padding:4px 8px; font-size:11px; font-weight:700; cursor:pointer; margin-right:3px; box-shadow:0 1px 2px rgba(0,0,0,0.1);">📱 WA</button>
-                    <button class="btn-action-inv" onclick="printInvoice(${index})" title="Cetak Invoice Customer">🧾 Invoice</button>
-                    <button class="btn-action-edit" onclick="editRecord(${index})" title="Edit Data Kendaraan">✏️ Edit</button>
-                    <button class="btn-action-del" onclick="deleteRecord(${index})" title="Hapus Data">✖</button>
-                </td>
-            `;
-            tbody.appendChild(tr);
+                if (pIdx === 0) {
+                    tr.innerHTML = `
+                        <td${spanAttr} class="text-center font-bold ${spanClass}">${index + 1}</td>
+                        <td${spanAttr} class="text-center font-mono font-bold ${spanClass}" style="color:#047857;">${escapeHtml(item.jamMasuk || item.jam || '08:30')}</td>
+                        <td${spanAttr} class="text-center font-mono font-bold ${spanClass}" style="color:#1e40af;">${escapeHtml(item.jamSelesai || '-')}</td>
+                        <td${spanAttr} class="font-bold text-center ${spanClass}">${escapeHtml(item.nopol)}</td>
+                        <td${spanAttr} class="${spanClass}"><strong>${escapeHtml(item.mobil)}</strong>${isMulti ? `<br><span class="servis-count-badge">${points.length} Service</span>` : ''}</td>
+                        <td${spanAttr} class="${spanClass}">
+                            <strong>${escapeHtml(item.pemilik || '-')}</strong>
+                            ${item.hp ? `<br><a href="javascript:void(0)" onclick="sendWhatsAppDirect(${index})" title="Klik untuk kirim Invoice WA" style="color:#047857; text-decoration:none; font-size:11px; font-weight:600; display:inline-flex; align-items:center; gap:3px; margin-top:2px;"><span style="color:#25d366; font-size:12px;">📱</span> ${escapeHtml(item.hp)}</a>` : ''}
+                        </td>
+                        <td class="td-servis">${descHtml}</td>
+                        <td${spanAttr} class="text-center ${spanClass}">${escapeHtml(item.mekanik)}</td>
+
+                        <!-- Rincian Jasa & Part per Poin -->
+                        <td class="text-right font-mono">${formatRupiah(pJasa)}</td>
+                        <td class="text-right font-mono">${formatRupiah(pPartIn)}</td>
+                        <td class="text-right font-mono">${formatRupiah(pPartOut)}</td>
+                        <td class="text-right font-mono val-part-margin">${formatRupiah(pSelisih)}</td>
+
+                        <!-- Pemasukan Bengkel per Poin (Jasa + Selisih Part) -->
+                        <td class="text-right font-mono val-income">${formatRupiah(pPemasukan)}</td>
+
+                        <!-- Pengeluaran Bengkel (Custom) -->
+                        <td${spanAttr} class="text-right font-mono val-expense ${spanClass}">${formatRupiah(rowPengeluaran)}</td>
+
+                        <!-- Profit & Status -->
+                        <td${spanAttr} class="text-right font-mono ${spanClass}"><span class="val-profit">${formatRupiah(rowProfit)}</span></td>
+                        <td${spanAttr} class="text-center font-mono font-bold ${spanClass}">${rowMargin}</td>
+                        <td${spanAttr} class="text-center ${spanClass}">
+                            <span class="badge-status ${item.status === 'Selesai' ? 'badge-selesai' : 'badge-proses'}" 
+                                  style="cursor:pointer;" 
+                                  onclick="toggleRecordStatus(${index})" 
+                                  title="Klik untuk ubah status Selesai / Proses">
+                                ${escapeHtml(item.status || 'Selesai')}
+                            </span>
+                        </td>
+                        <td${spanAttr} class="text-center ${spanClass}" style="white-space:nowrap;">
+                            <button class="btn-action-wa" onclick="sendWhatsAppDirect(${index})" title="Kirim Invoice ke WhatsApp Customer" style="background:#25d366; color:white; border:none; border-radius:5px; padding:4px 8px; font-size:11px; font-weight:700; cursor:pointer; margin-right:3px; box-shadow:0 1px 2px rgba(0,0,0,0.1);">📱 WA</button>
+                            <button class="btn-action-inv" onclick="printInvoice(${index})" title="Cetak Invoice Customer">🧾 Invoice</button>
+                            <button class="btn-action-edit" onclick="editRecord(${index})" title="Edit Data Kendaraan">✏️ Edit</button>
+                            <button class="btn-action-del" onclick="deleteRecord(${index})" title="Hapus Data">✖</button>
+                        </td>
+                    `;
+                } else {
+                    tr.innerHTML = `
+                        <td class="td-servis">${descHtml}</td>
+                        <td class="text-right font-mono">${formatRupiah(pJasa)}</td>
+                        <td class="text-right font-mono">${formatRupiah(pPartIn)}</td>
+                        <td class="text-right font-mono">${formatRupiah(pPartOut)}</td>
+                        <td class="text-right font-mono val-part-margin">${formatRupiah(pSelisih)}</td>
+                        <td class="text-right font-mono val-income">${formatRupiah(pPemasukan)}</td>
+                    `;
+                }
+                tbody.appendChild(tr);
+            });
+
+            if (isMulti) {
+                const subTr = document.createElement('tr');
+                subTr.className = 'vehicle-subtotal-row vehicle-last-row';
+                subTr.innerHTML = `
+                    <td class="td-servis text-right" style="font-size:11.5px; letter-spacing:0.2px;">Subtotal Kendaraan (${points.length} Service) :</td>
+                    <td class="text-right font-mono">${formatRupiah(jasa)}</td>
+                    <td class="text-right font-mono">${formatRupiah(partIn)}</td>
+                    <td class="text-right font-mono">${formatRupiah(partOut)}</td>
+                    <td class="text-right font-mono" style="background:#dbeafe; color:#0369a1;">${formatRupiah(selisihPart)}</td>
+                    <td class="text-right font-mono" style="background:#d1fae5; color:#065f46;">${formatRupiah(rowPemasukan)}</td>
+                `;
+                tbody.appendChild(subTr);
+            }
         });
 
         // Totals in table
@@ -1103,6 +1604,7 @@
         editingIndex = -1;
         document.getElementById('modalTitleText').innerText = 'Input Service Kendaraan Baru';
         document.getElementById('serviceForm').reset();
+        resetServicePoints([{}]);
         document.getElementById('pengeluaran').value = settings.pengeluaranDefault !== undefined ? settings.pengeluaranDefault : 0;
         const now = new Date();
         const currentHM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -1118,17 +1620,34 @@
         editingIndex = -1;
         document.getElementById('entryModal').style.display = 'none';
         document.getElementById('serviceForm').reset();
+        resetServicePoints([{}]);
     }
 
     function handleFormSubmit(e) {
         e.preventDefault();
+        const servisList = collectServicePoints();
+        if (servisList.length === 0) {
+            alert('Minimal isi 1 deskripsi servis / keluhan!');
+            const firstInput = document.querySelector('#servisPointsContainer .point-desc');
+            if (firstInput) firstInput.focus();
+            return;
+        }
+
         const now = new Date();
         const defaultHM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
         const jamIn = document.getElementById('jamMasuk').value || defaultHM;
         const jamOut = document.getElementById('jamSelesai').value || '-';
+        const existingTanggal = (editingIndex >= 0 && records[editingIndex]) ? records[editingIndex].tanggal : null;
+        const servisText = servisList.length === 1
+            ? servisList[0].deskripsi
+            : servisList.map((p, i) => `${i + 1}. ${p.deskripsi}`).join('; ');
+
+        const totalJasa = servisList.reduce((sum, p) => sum + (Number(p.jasa) || 0), 0);
+        const totalPartIn = servisList.reduce((sum, p) => sum + (Number(p.partIn) || 0), 0);
+        const totalPartOut = servisList.reduce((sum, p) => sum + (Number(p.partOut) || 0), 0);
 
         const recordData = {
-            tanggal: document.getElementById('reportDate').value || today,
+            tanggal: existingTanggal || document.getElementById('reportDate').value || today,
             jam: jamIn,
             jamMasuk: jamIn,
             jamSelesai: jamOut,
@@ -1137,10 +1656,11 @@
             pemilik: document.getElementById('pemilik').value,
             hp: document.getElementById('hp').value.trim(),
             mekanik: document.getElementById('mekanik').value,
-            servis: document.getElementById('servis').value,
-            jasa: parseFloat(document.getElementById('jasa').value) || 0,
-            partIn: parseFloat(document.getElementById('partIn').value) || 0,
-            partOut: parseFloat(document.getElementById('partOut').value) || 0,
+            servis: servisText,
+            servisList: servisList,
+            jasa: totalJasa,
+            partIn: totalPartIn,
+            partOut: totalPartOut,
             pengeluaran: parseFloat(document.getElementById('pengeluaran').value) || 0,
             status: document.getElementById('status').value
         };
@@ -1168,15 +1688,22 @@
         if (!item) return;
         const invNo = 'INV/LBM/' + (item.nopol || 'CAR').replace(/[^a-zA-Z0-9]/g, '') + '/' + String(index + 1).padStart(3, '0');
         const dateStr = document.getElementById('reportDate').value;
+        const totals = getRecordTotals(item);
+        const invoicePoints = totals.points.map(p => ({
+            deskripsi: p.deskripsi,
+            jasa: p.jasa,
+            part: p.partIn
+        }));
         const query = new URLSearchParams({
             nopol: item.nopol || '',
             mobil: item.mobil || '',
             pemilik: item.pemilik || '',
             hp: item.hp || '',
             mekanik: item.mekanik || '',
-            servis: item.servis || '',
-            jasa: item.jasa || 0,
-            part: item.partIn || 0,
+            servis: formatServisPlain(item),
+            servisList: JSON.stringify(invoicePoints),
+            jasa: totals.jasa,
+            part: totals.partIn,
             jamMasuk: (item.jamMasuk || item.jam || '08:30') + ' WIB',
             jamSelesai: (item.jamSelesai && item.jamSelesai !== '-' ? item.jamSelesai + ' WIB' : 'Dalam Proses'),
             tgl: dateStr,
@@ -1212,11 +1739,28 @@
             phone = '62' + phone;
         }
 
-        const jasa = Number(item.jasa) || 0;
-        const partIn = Number(item.partIn) || 0;
+        const totals = getRecordTotals(item);
+        const jasa = totals.jasa;
+        const partIn = totals.partIn;
         const tagihanCustomer = jasa + partIn;
         const invNo = 'INV/LBM/' + (item.nopol || 'CAR').replace(/[^a-zA-Z0-9]/g, '') + '/' + String(index + 1).padStart(3, '0');
         const tglStr = item.tanggal || document.getElementById('reportDate').value || today;
+
+        const points = totals.points;
+        let servisWaSection = '';
+        if (points.length > 1) {
+            const detailLines = points.map((p, i) => {
+                const parts = [];
+                if (p.jasa > 0) parts.push(`Jasa: ${formatRupiah(p.jasa)}`);
+                if (p.partIn > 0) parts.push(`Sparepart: ${formatRupiah(p.partIn)}`);
+                const biayaLine = parts.length > 0 ? parts.join(' | ') : 'Rp 0';
+                return `${i + 1}. ${p.deskripsi}\n   - ${biayaLine}`;
+            }).join('\n');
+            servisWaSection = `${detailLines}\n\n*RINGKASAN BIAYA:*\n- Total Biaya Jasa : ${formatRupiah(jasa)}\n- Total Biaya Spareparts : ${formatRupiah(partIn)}`;
+        } else {
+            const desc = points.length === 1 ? points[0].deskripsi : (item.servis || '-');
+            servisWaSection = `• Servis: ${desc}\n- Biaya Jasa : ${formatRupiah(jasa)}\n- Biaya Spareparts : ${formatRupiah(partIn)}`;
+        }
 
         const msg = 
 `*LEGENDA BIMA MOTOR*
@@ -1232,9 +1776,7 @@ Waktu Servis : ${item.jamMasuk || item.jam || '08:30'} WIB s/d ${(item.jamSelesa
 Mekanik : ${item.mekanik || '-'}
 
 *PEKERJAAN & SUKU CADANG:*
-• Servis: ${item.servis || '-'}
-- Biaya Jasa : ${formatRupiah(jasa)}
-- Biaya Spareparts : ${formatRupiah(partIn)}
+${servisWaSection}
 --------------------------------------------------
 *TOTAL TAGIHAN : ${formatRupiah(tagihanCustomer)}*
 *STATUS : [ ${item.status === 'Selesai' ? 'LUNAS' : 'SEDANG DIKERJAKAN'} ]*
@@ -1260,37 +1802,68 @@ Terima kasih atas kepercayaan Anda mempercayakan perawatan kendaraan di *LEGENDA
         records = [
             {
                 tanggal: today, jamMasuk: '08:30', jamSelesai: '10:45', nopol: 'B 1423 EKA', mobil: 'Toyota Avanza 1.3 G',
-                pemilik: 'Bpk. Hendra Wijaya', hp: '081298765432', servis: 'Tune Up + Ganti Oli & Filter Oli',
+                pemilik: 'Bpk. Hendra Wijaya', hp: '081298765432',
+                servis: '1. Tune Up Lengkap; 2. Ganti Oli Mesin & Filter Oli; 3. Pembersihan Rem 4 Roda',
+                servisList: [
+                    { deskripsi: 'Tune Up Lengkap', jasa: 150000, partIn: 75000, partOut: 44000 },
+                    { deskripsi: 'Ganti Oli Mesin & Filter Oli', jasa: 50000, partIn: 405000, partOut: 306000 },
+                    { deskripsi: 'Pembersihan Rem 4 Roda', jasa: 50000, partIn: 0, partOut: 0 }
+                ],
                 mekanik: 'Agus', jasa: 250000, partIn: 480000,
                 partOut: 350000, pengeluaran: 95000, status: 'Selesai'
             },
             {
                 tanggal: today, jamMasuk: '09:15', jamSelesai: '11:30', nopol: 'D 1892 AKU', mobil: 'Honda CR-V 2.0 Turbo',
-                pemilik: 'Ibu Ratna Kumala', hp: '081387654321', servis: 'Servis Rem 4 Roda + Ganti Kampas Rem',
+                pemilik: 'Ibu Ratna Kumala', hp: '081387654321',
+                servis: '1. Ganti Kampas Rem Depan; 2. Servis Rem 4 Roda & Bleeding Minyak Rem',
+                servisList: [
+                    { deskripsi: 'Ganti Kampas Rem Depan', jasa: 150000, partIn: 650000, partOut: 480000 },
+                    { deskripsi: 'Servis Rem 4 Roda & Bleeding Minyak Rem', jasa: 150000, partIn: 200000, partOut: 140000 }
+                ],
                 mekanik: 'Budi', jasa: 300000, partIn: 850000,
                 partOut: 620000, pengeluaran: 105000, status: 'Selesai'
             },
             {
                 tanggal: today, jamMasuk: '10:00', jamSelesai: '11:45', nopol: 'B 2209 KZR', mobil: 'Mitsubishi Pajero Sport',
-                pemilik: 'Bpk. Wijaya Kusuma', hp: '081176543210', servis: 'Ganti Oli Mesin Diesel + Filter Solar',
+                pemilik: 'Bpk. Wijaya Kusuma', hp: '081176543210',
+                servis: '1. Ganti Oli Mesin Diesel; 2. Ganti Filter Solar Atas & Bawah',
+                servisList: [
+                    { deskripsi: 'Ganti Oli Mesin Diesel', jasa: 100000, partIn: 680000, partOut: 510000 },
+                    { deskripsi: 'Ganti Filter Solar Atas & Bawah', jasa: 100000, partIn: 470000, partOut: 360000 }
+                ],
                 mekanik: 'Agus', jasa: 200000, partIn: 1150000,
                 partOut: 870000, pengeluaran: 70000, status: 'Selesai'
             },
             {
                 tanggal: today, jamMasuk: '11:10', jamSelesai: '13:30', nopol: 'F 1045 RT', mobil: 'Suzuki Ertiga GL',
-                pemilik: 'Sdr. Dimas Prasetyo', hp: '085665432109', servis: 'Kaki-kaki: Ganti Tierod & Link Stabilizer',
+                pemilik: 'Sdr. Dimas Prasetyo', hp: '085665432109',
+                servis: '1. Perbaikan Kaki-kaki: Ganti Tierod End; 2. Ganti Link Stabilizer Kiri Kanan',
+                servisList: [
+                    { deskripsi: 'Perbaikan Kaki-kaki: Ganti Tierod End', jasa: 250000, partIn: 450000, partOut: 320000 },
+                    { deskripsi: 'Ganti Link Stabilizer Kiri Kanan', jasa: 100000, partIn: 200000, partOut: 130000 }
+                ],
                 mekanik: 'Doni', jasa: 350000, partIn: 650000,
                 partOut: 450000, pengeluaran: 125000, status: 'Selesai'
             },
             {
                 tanggal: today, jamMasuk: '13:00', jamSelesai: '15:15', nopol: 'B 1158 SOT', mobil: 'Toyota Innova Reborn',
-                pemilik: 'Bpk. Anton Nugroho', hp: '087854321098', servis: 'Servis AC Berkala + Flushing Freon & Filter Kabin',
+                pemilik: 'Bpk. Anton Nugroho', hp: '087854321098',
+                servis: '1. Servis AC Berkala + Flushing Freon; 2. Ganti Filter Kabin & Pembersihan Blower',
+                servisList: [
+                    { deskripsi: 'Servis AC Berkala + Flushing Freon', jasa: 250000, partIn: 225000, partOut: 105000 },
+                    { deskripsi: 'Ganti Filter Kabin & Pembersihan Blower', jasa: 150000, partIn: 125000, partOut: 75000 }
+                ],
                 mekanik: 'Bambang', jasa: 400000, partIn: 350000,
                 partOut: 180000, pengeluaran: 155000, status: 'Selesai'
             },
             {
                 tanggal: today, jamMasuk: '14:20', jamSelesai: '16:00', nopol: 'B 2981 JKL', mobil: 'Daihatsu Terios R',
-                pemilik: 'Ibu Melinda Sari', hp: '082143210987', servis: 'Ganti Vanbelt, Kuras Radiator & Coolant',
+                pemilik: 'Ibu Melinda Sari', hp: '082143210987',
+                servis: '1. Ganti Vanbelt Mesin; 2. Kuras Radiator & Ganti Coolant',
+                servisList: [
+                    { deskripsi: 'Ganti Vanbelt Mesin', jasa: 100000, partIn: 180000, partOut: 115000 },
+                    { deskripsi: 'Kuras Radiator & Ganti Coolant', jasa: 100000, partIn: 140000, partOut: 95000 }
+                ],
                 mekanik: 'Budi', jasa: 200000, partIn: 320000,
                 partOut: 210000, pengeluaran: 75000, status: 'Selesai'
             }
@@ -1305,7 +1878,7 @@ Terima kasih atas kepercayaan Anda mempercayakan perawatan kendaraan di *LEGENDA
         }
 
         const headers = [
-            'No', 'Waktu Masuk', 'Waktu Selesai', 'No Polisi', 'Merk/Tipe Mobil', 'Pelanggan', 'No. WhatsApp', 'Deskripsi Servis', 'Mekanik',
+            'No', 'Service Ke', 'Waktu Masuk', 'Waktu Selesai', 'No Polisi', 'Merk/Tipe Mobil', 'Pelanggan', 'No. WhatsApp', 'Deskripsi Servis', 'Mekanik',
             'Jasa Servis (Rp)', 'Harga Jual Part (Rp)', 'Harga Beli Part (Rp)', 'Selisih Part (Rp)',
             'Pemasukan Bengkel [Jasa+Selisih] (Rp)',
             'Pengeluaran Bengkel [Custom] (Rp)',
@@ -1315,36 +1888,50 @@ Terima kasih atas kepercayaan Anda mempercayakan perawatan kendaraan di *LEGENDA
         let csv = '\uFEFF' + headers.join(',') + '\n';
 
         records.forEach((r, idx) => {
-            const jasa = Number(r.jasa) || 0;
-            const partIn = Number(r.partIn) || 0;
-            const partOut = Number(r.partOut) || 0;
-            const selisihPart = partIn - partOut;
-            const rowPemasukan = jasa + selisihPart;
-            const rowPengeluaran = r.pengeluaran !== undefined ? (Number(r.pengeluaran) || 0) : ((Number(r.upah) || 0) + (Number(r.bahan) || 0));
-            const rowProfit = rowPemasukan - rowPengeluaran;
-            const margin = rowPemasukan > 0 ? ((rowProfit / rowPemasukan) * 100).toFixed(1) + '%' : '0%';
+            const totals = getRecordTotals(r);
+            const points = totals.points.length > 0 ? totals.points : [{
+                deskripsi: r.servis || '-',
+                jasa: totals.jasa,
+                partIn: totals.partIn,
+                partOut: totals.partOut
+            }];
 
-            const row = [
-                idx + 1,
-                `"${r.jamMasuk || r.jam || '08:30'}"`,
-                `"${r.jamSelesai || '-'}"`,
-                `"${r.nopol}"`,
-                `"${r.mobil}"`,
-                `"${r.pemilik || ''}"`,
-                `"${r.hp || ''}"`,
-                `"${r.servis.replace(/"/g, '""')}"`,
-                `"${r.mekanik}"`,
-                jasa,
-                partIn,
-                partOut,
-                selisihPart,
-                rowPemasukan,
-                rowPengeluaran,
-                rowProfit,
-                margin,
-                `"${r.status}"`
-            ];
-            csv += row.join(',') + '\n';
+            const totalSelisih = totals.partIn - totals.partOut;
+            const totalPemasukan = totals.jasa + totalSelisih;
+            const rowPengeluaran = r.pengeluaran !== undefined ? (Number(r.pengeluaran) || 0) : ((Number(r.upah) || 0) + (Number(r.bahan) || 0));
+            const rowProfit = totalPemasukan - rowPengeluaran;
+            const margin = totalPemasukan > 0 ? ((rowProfit / totalPemasukan) * 100).toFixed(1) + '%' : '0%';
+
+            points.forEach((pt, pIdx) => {
+                const pJasa = Number(pt.jasa) || 0;
+                const pIn = Number(pt.partIn) || 0;
+                const pOut = Number(pt.partOut) || 0;
+                const pSelisih = pIn - pOut;
+                const pPemasukan = pJasa + pSelisih;
+
+                const row = [
+                    idx + 1,
+                    pIdx + 1,
+                    `"${r.jamMasuk || r.jam || '08:30'}"`,
+                    `"${r.jamSelesai || '-'}"`,
+                    `"${r.nopol || ''}"`,
+                    `"${r.mobil || ''}"`,
+                    `"${r.pemilik || ''}"`,
+                    `"${r.hp || ''}"`,
+                    `"${String(pt.deskripsi || '').replace(/"/g, '""')}"`,
+                    `"${r.mekanik || ''}"`,
+                    pJasa,
+                    pIn,
+                    pOut,
+                    pSelisih,
+                    pPemasukan,
+                    pIdx === 0 ? rowPengeluaran : 0,
+                    pIdx === 0 ? rowProfit : '',
+                    pIdx === 0 ? margin : '',
+                    `"${r.status || ''}"`
+                ];
+                csv += row.join(',') + '\n';
+            });
         });
 
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });

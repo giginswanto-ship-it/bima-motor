@@ -927,26 +927,86 @@
             const part = parseFloat(params.get('part')) || 0;
             const servis = params.get('servis') || 'Service Kendaraan';
 
-            const tbody = document.getElementById('invoiceTableBody');
-            tbody.innerHTML = `
-                <tr class="section-header"><td colspan="6">A. BIAYA JASA SERVICE & PERBAIKAN</td></tr>
+            let servisPoints = [];
+            if (params.has('servisList')) {
+                try {
+                    const parsed = JSON.parse(params.get('servisList'));
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        if (typeof parsed[0] === 'object' && parsed[0] !== null) {
+                            servisPoints = parsed
+                                .map(p => ({
+                                    deskripsi: String(p.deskripsi || p.servis || '').trim(),
+                                    jasa: parseFloat(p.jasa) || 0,
+                                    part: parseFloat(p.part !== undefined ? p.part : p.partIn) || 0
+                                }))
+                                .filter(p => p.deskripsi || p.jasa || p.part);
+                        } else {
+                            servisPoints = parsed
+                                .map(s => String(s || '').trim())
+                                .filter(Boolean)
+                                .map((desc, idx) => ({
+                                    deskripsi: desc,
+                                    jasa: idx === 0 ? jasa : 0,
+                                    part: idx === 0 ? part : 0
+                                }));
+                        }
+                    }
+                } catch (e) {}
+            }
+            if (servisPoints.length === 0) {
+                servisPoints = [{ deskripsi: servis, jasa: jasa, part: part }];
+            }
+
+            const escapeHtml = (str) => String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+
+            const jasaRowsHtml = servisPoints.map((pt, idx) => {
+                const satuanLabel = servisPoints.length === 1 ? '1 Paket' : '1 Jasa';
+                return `
                 <tr class="row-jasa">
-                    <td class="text-center">1</td>
-                    <td contenteditable="true">${servis}</td>
-                    <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">1 Paket</td>
-                    <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">${formatNumberOnly(jasa)}</td>
-                    <td class="text-right font-mono font-bold row-total">${formatNumberOnly(jasa)}</td>
+                    <td class="text-center">${idx + 1}</td>
+                    <td contenteditable="true">${escapeHtml(pt.deskripsi)}</td>
+                    <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">${satuanLabel}</td>
+                    <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">${formatNumberOnly(pt.jasa)}</td>
+                    <td class="text-right font-mono font-bold row-total">${formatNumberOnly(pt.jasa)}</td>
                     <td class="text-center no-print"><button class="btn-del-item" onclick="deleteInvoiceRow(this)" title="Hapus baris ini">✖</button></td>
-                </tr>
-                <tr class="section-header"><td colspan="6">B. SUKU CADANG & PELUMAS (SPAREPARTS)</td></tr>
+                </tr>`;
+            }).join('');
+
+            const pointsWithPart = servisPoints.filter(pt => pt.part > 0);
+            let partRowsHtml = '';
+            if (pointsWithPart.length > 0) {
+                partRowsHtml = pointsWithPart.map((pt, idx) => `
                 <tr class="row-part">
-                    <td class="text-center">2</td>
+                    <td class="text-center">${servisPoints.length + idx + 1}</td>
+                    <td contenteditable="true">Sparepart - ${escapeHtml(pt.deskripsi)}</td>
+                    <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">1 Paket</td>
+                    <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">${formatNumberOnly(pt.part)}</td>
+                    <td class="text-right font-mono font-bold row-total">${formatNumberOnly(pt.part)}</td>
+                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteInvoiceRow(this)" title="Hapus baris ini">✖</button></td>
+                </tr>`).join('');
+            } else {
+                partRowsHtml = `
+                <tr class="row-part">
+                    <td class="text-center">${servisPoints.length + 1}</td>
                     <td contenteditable="true">Suku Cadang & Pelumas Pengganti</td>
                     <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">1 Paket</td>
                     <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">${formatNumberOnly(part)}</td>
                     <td class="text-right font-mono font-bold row-total">${formatNumberOnly(part)}</td>
                     <td class="text-center no-print"><button class="btn-del-item" onclick="deleteInvoiceRow(this)" title="Hapus baris ini">✖</button></td>
-                </tr>
+                </tr>`;
+            }
+
+            const tbody = document.getElementById('invoiceTableBody');
+            tbody.innerHTML = `
+                <tr class="section-header"><td colspan="6">A. BIAYA JASA SERVICE & PERBAIKAN</td></tr>
+                ${jasaRowsHtml}
+                <tr class="section-header"><td colspan="6">B. SUKU CADANG & PELUMAS (SPAREPARTS)</td></tr>
+                ${partRowsHtml}
             `;
         }
     }
