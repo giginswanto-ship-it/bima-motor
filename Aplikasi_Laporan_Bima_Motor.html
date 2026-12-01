@@ -78,18 +78,67 @@
 
         .header-meta {
             display: flex;
-            gap: 12px;
+            flex-direction: column;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        .period-controls {
+            display: flex;
             align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .period-presets {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .btn-preset {
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .btn-preset:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+        .btn-preset.active {
+            background: white;
+            color: #1e3a8a;
+            border-color: white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .period-active-label {
+            font-size: 11.5px;
+            font-weight: 600;
+            opacity: 0.92;
+            letter-spacing: 0.2px;
         }
 
         .input-date {
             background: rgba(255, 255, 255, 0.18);
             border: 1px solid rgba(255, 255, 255, 0.35);
             color: white;
-            padding: 8px 14px;
+            padding: 6px 10px;
             border-radius: 8px;
             font-weight: 600;
+            font-size: 12.5px;
             outline: none;
+        }
+        .input-date::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
         }
 
         /* KPI Cards */
@@ -644,8 +693,9 @@
             .header-card { background: white !important; color: black !important; box-shadow: none; border-bottom: 2px solid #000; padding: 10px 0; }
             .header-info h1 { color: #000; font-size: 20px; }
             .header-sub-meta { color: #333; }
-            .input-date { color: #000; border: none; }
-            .toolbar, .btn-action-del, .modal-overlay, .servis-count-badge { display: none !important; }
+            .input-date { color: #000; border: none; background: transparent; padding: 0; }
+            .input-date::-webkit-calendar-picker-indicator { display: none; }
+            .period-presets, .toolbar, .btn-action-del, .modal-overlay, .servis-count-badge { display: none !important; }
             .kpi-card { border: 1px solid #000; box-shadow: none; padding: 8px; }
             .kpi-val { font-size: 16px; color: black !important; }
             .table-card { border: 1px solid #000; box-shadow: none; }
@@ -669,9 +719,19 @@
             </div>
         </div>
         <div class="header-meta">
-            <span style="font-weight:600; font-size:13px;">Tanggal Laporan:</span>
-            <input type="date" id="reportDate" class="input-date" onchange="handleDateChange()">
-            <button type="button" class="btn btn-outline" id="btnFilterDate" onclick="toggleDateFilter()" style="padding:6px 12px; font-size:12px; font-weight:700;">📅 Semua Tanggal</button>
+            <div class="period-controls">
+                <span style="font-weight:700; font-size:12.5px;">📅 Periode:</span>
+                <input type="date" id="filterDateStart" class="input-date" onchange="handlePeriodChange()" title="Tanggal Mulai">
+                <span style="font-weight:700; font-size:12px; opacity:0.9;">s/d</span>
+                <input type="date" id="filterDateEnd" class="input-date" onchange="handlePeriodChange()" title="Tanggal Akhir">
+            </div>
+            <div class="period-presets">
+                <button type="button" class="btn-preset" id="presetToday" onclick="setPeriodPreset('today')">Hari Ini</button>
+                <button type="button" class="btn-preset" id="presetWeek" onclick="setPeriodPreset('week')">7 Hari</button>
+                <button type="button" class="btn-preset" id="presetMonth" onclick="setPeriodPreset('month')">Bulan Ini</button>
+                <button type="button" class="btn-preset" id="presetAll" onclick="setPeriodPreset('all')">Semua Tanggal</button>
+            </div>
+            <div class="period-active-label" id="activePeriodLabel">Periode Aktif: Hari Ini</div>
         </div>
     </div>
 
@@ -698,7 +758,7 @@
             <div class="kpi-sub">Total Biaya Pengeluaran (Custom)</div>
         </div>
         <div class="kpi-card kpi-emerald">
-            <div class="kpi-label">Keuntungan Bersih Hari Ini</div>
+            <div class="kpi-label" id="kpiKeuntunganLabel">Keuntungan Bersih</div>
             <div class="kpi-val" id="kpiKeuntungan">Rp 0</div>
             <div class="kpi-sub" id="kpiMargin">Margin Bersih: 0.0%</div>
         </div>
@@ -733,7 +793,7 @@
         <table>
             <thead>
                 <tr>
-                    <th colspan="8" class="group-main">Data Aktivitas Service Kendaraan</th>
+                    <th colspan="9" class="group-main">Data Aktivitas Service Kendaraan</th>
                     <th colspan="4" class="group-parts">Rincian Jasa & Suku Cadang</th>
                     <th colspan="1" class="group-income">Pemasukan Bengkel</th>
                     <th colspan="1" class="group-expense">Pengeluaran Bengkel</th>
@@ -741,6 +801,7 @@
                 </tr>
                 <tr>
                     <th class="sub-col">No</th>
+                    <th class="sub-col">Tanggal</th>
                     <th class="sub-col">Masuk</th>
                     <th class="sub-col">Selesai</th>
                     <th class="sub-col">No. Polisi</th>
@@ -773,7 +834,7 @@
             </tbody>
             <tfoot>
                 <tr style="background:#1e3a8a; color:white; font-weight:700;">
-                    <td colspan="8" class="text-right" style="padding:14px; font-size:13px;">TOTAL HARIAN :</td>
+                    <td colspan="9" id="totalLabelCell" class="text-right" style="padding:14px; font-size:13px;">TOTAL PERIODE :</td>
                     <td id="totJasa" class="text-right font-mono">Rp 0</td>
                     <td id="totPartIn" class="text-right font-mono">Rp 0</td>
                     <td id="totPartOut" class="text-right font-mono">Rp 0</td>
@@ -800,6 +861,17 @@
         <form id="serviceForm" onsubmit="handleFormSubmit(event)">
             <div class="form-grid">
                 <div class="form-group">
+                    <label>Tanggal Servis</label>
+                    <input type="date" id="tglServis" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Nama Mekanik</label>
+                    <input list="mekanikList" id="mekanik" class="form-control" placeholder="Pilih atau ketik mekanik" required>
+                    <datalist id="mekanikList">
+                        <!-- Populated dynamically from settings -->
+                    </datalist>
+                </div>
+                <div class="form-group">
                     <label>Waktu Mobil Masuk</label>
                     <input type="time" id="jamMasuk" class="form-control" required>
                 </div>
@@ -823,13 +895,6 @@
                     <label style="color:#059669; font-weight:700;">📱 No. WhatsApp Customer</label>
                     <input type="text" id="hp" class="form-control" placeholder="Contoh: 081298765432">
                     <div class="input-hint">Nomor tujuan untuk pengiriman invoice lewat WhatsApp</div>
-                </div>
-                <div class="form-group">
-                    <label>Nama Mekanik</label>
-                    <input list="mekanikList" id="mekanik" class="form-control" placeholder="Pilih atau ketik mekanik" required>
-                    <datalist id="mekanikList">
-                        <!-- Populated dynamically from settings -->
-                    </datalist>
                 </div>
                 <div class="form-group form-full">
                     <div class="servis-header-row">
@@ -1028,9 +1093,26 @@
     let settings = { ...DEFAULT_SETTINGS };
     let isOwnerMode = false;
 
-    // Set today's date
-    const today = new Date().toISOString().split('T')[0];
-    document.getElementById('reportDate').value = today;
+    function getLocalISODate(dateObj = new Date()) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function formatDateID(isoDate) {
+        if (!isoDate || typeof isoDate !== 'string') return '-';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const mIdx = parseInt(parts[1], 10) - 1;
+        return `${parts[2]} ${months[mIdx] || parts[1]} ${parts[0]}`;
+    }
+
+    // Set today's date & default period range
+    const today = getLocalISODate();
+    document.getElementById('filterDateStart').value = today;
+    document.getElementById('filterDateEnd').value = today;
 
     function formatRupiah(num) {
         return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
@@ -1266,6 +1348,7 @@
                 records = [];
             }
         }
+        updatePeriodUI();
         render();
         updateOwnerModeUI();
     }
@@ -1480,29 +1563,85 @@
         }
     }
 
-    let filterOnlyDate = false;
+    let periodMode = 'today'; // 'today' | 'week' | 'month' | 'custom' | 'all'
 
-    function toggleDateFilter() {
-        filterOnlyDate = !filterOnlyDate;
-        const btn = document.getElementById('btnFilterDate');
-        if (filterOnlyDate) {
-            btn.innerText = '📅 Filter: ' + document.getElementById('reportDate').value;
-            btn.style.background = '#dbeafe';
-            btn.style.color = '#1e40af';
-        } else {
-            btn.innerText = '📅 Semua Tanggal';
-            btn.style.background = 'white';
-            btn.style.color = '#334155';
+    function getFilteredRecords() {
+        if (periodMode === 'all') return records;
+        const start = document.getElementById('filterDateStart')?.value || '';
+        const end = document.getElementById('filterDateEnd')?.value || '';
+        return records.filter(r => {
+            const d = r.tanggal || today;
+            if (start && d < start) return false;
+            if (end && d > end) return false;
+            return true;
+        });
+    }
+
+    function updatePeriodUI() {
+        const start = document.getElementById('filterDateStart')?.value || today;
+        const end = document.getElementById('filterDateEnd')?.value || today;
+
+        ['presetToday', 'presetWeek', 'presetMonth', 'presetAll'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('active');
+        });
+        const map = { today: 'presetToday', week: 'presetWeek', month: 'presetMonth', all: 'presetAll' };
+        if (map[periodMode]) {
+            const activeEl = document.getElementById(map[periodMode]);
+            if (activeEl) activeEl.classList.add('active');
         }
+
+        const labelEl = document.getElementById('activePeriodLabel');
+        const kpiLabel = document.getElementById('kpiKeuntunganLabel');
+        const totLabel = document.getElementById('totalLabelCell');
+
+        if (periodMode === 'all') {
+            if (labelEl) labelEl.innerText = 'Periode Aktif: Semua Tanggal';
+            if (kpiLabel) kpiLabel.innerText = 'Keuntungan Bersih (Semua)';
+            if (totLabel) totLabel.innerText = 'TOTAL KESELURUHAN :';
+        } else if (start === end) {
+            if (labelEl) labelEl.innerText = `Periode Aktif: ${formatDateID(start)}`;
+            if (kpiLabel) kpiLabel.innerText = start === today ? 'Keuntungan Bersih Hari Ini' : `Keuntungan (${formatDateID(start)})`;
+            if (totLabel) totLabel.innerText = 'TOTAL HARIAN :';
+        } else {
+            if (labelEl) labelEl.innerText = `Periode Aktif: ${formatDateID(start)} s/d ${formatDateID(end)}`;
+            if (kpiLabel) kpiLabel.innerText = 'Keuntungan Bersih Periode';
+            if (totLabel) totLabel.innerText = 'TOTAL PERIODE :';
+        }
+    }
+
+    function setPeriodPreset(preset) {
+        const now = new Date();
+        const startEl = document.getElementById('filterDateStart');
+        const endEl = document.getElementById('filterDateEnd');
+
+        if (preset === 'today') {
+            startEl.value = today;
+            endEl.value = today;
+        } else if (preset === 'week') {
+            const past = new Date(now);
+            past.setDate(now.getDate() - 6);
+            startEl.value = getLocalISODate(past);
+            endEl.value = today;
+        } else if (preset === 'month') {
+            const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+            const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+            startEl.value = getLocalISODate(firstDay);
+            endEl.value = getLocalISODate(lastDay);
+        }
+        periodMode = preset;
+        updatePeriodUI();
         render();
     }
 
-    function handleDateChange() {
-        filterOnlyDate = true;
-        const btn = document.getElementById('btnFilterDate');
-        btn.innerText = '📅 Filter: ' + document.getElementById('reportDate').value;
-        btn.style.background = '#dbeafe';
-        btn.style.color = '#1e40af';
+    function handlePeriodChange() {
+        const startEl = document.getElementById('filterDateStart');
+        const endEl = document.getElementById('filterDateEnd');
+        if (startEl.value && endEl.value && startEl.value > endEl.value) {
+            endEl.value = startEl.value;
+        }
+        periodMode = (startEl.value === today && endEl.value === today) ? 'today' : 'custom';
+        updatePeriodUI();
         render();
     }
 
@@ -1520,6 +1659,7 @@
         if (!item) return;
 
         document.getElementById('modalTitleText').innerText = 'Edit Data Service Kendaraan';
+        document.getElementById('tglServis').value = item.tanggal || today;
         document.getElementById('jamMasuk').value = item.jamMasuk || item.jam || '08:30';
         document.getElementById('jamSelesai').value = (item.jamSelesai && item.jamSelesai !== '-') ? item.jamSelesai : '';
         document.getElementById('nopol').value = item.nopol || '';
@@ -1549,16 +1689,15 @@
         let totPengeluaran = 0;
         let totUntung = 0;
 
-        let displayedRecords = records;
-        if (filterOnlyDate) {
-            const selDate = document.getElementById('reportDate').value;
-            displayedRecords = records.filter(r => (r.tanggal || today) === selDate);
-        }
+        const displayedRecords = getFilteredRecords();
 
         if (displayedRecords.length === 0) {
             const tr = document.createElement('tr');
-            tr.innerHTML = `<td colspan="18" class="text-center" style="padding:28px; color:#64748b; font-size:13px;">
-                Belum ada transaksi servis untuk tanggal ini. Klik <strong>➕ Tambah Kendaraan Baru</strong> atau klik tombol <strong>📅 Semua Tanggal</strong>.
+            const otherHint = (periodMode !== 'all' && records.length > 0)
+                ? ` (tersedia <strong>${records.length}</strong> transaksi di tanggal lain — klik <strong>Semua Tanggal</strong> untuk melihat semua)`
+                : '';
+            tr.innerHTML = `<td colspan="19" class="text-center" style="padding:28px; color:#64748b; font-size:13px;">
+                Belum ada transaksi servis pada periode ini${otherHint}. Klik <strong>➕ Tambah Kendaraan Baru</strong> untuk mulai mencatat.
             </td>`;
             tbody.appendChild(tr);
         }
@@ -1620,7 +1759,8 @@
 
                 if (pIdx === 0) {
                     tr.innerHTML = `
-                        <td${spanAttr} class="text-center font-bold ${spanClass}">${index + 1}</td>
+                        <td${spanAttr} class="text-center font-bold ${spanClass}">${displayIdx + 1}</td>
+                        <td${spanAttr} class="text-center font-mono ${spanClass}" style="font-size:12px; color:#334155;">${escapeHtml(formatDateID(item.tanggal || today))}</td>
                         <td${spanAttr} class="text-center font-mono font-bold ${spanClass}" style="color:#047857;">${escapeHtml(item.jamMasuk || item.jam || '08:30')}</td>
                         <td${spanAttr} class="text-center font-mono font-bold ${spanClass}" style="color:#1e40af;">${escapeHtml(item.jamSelesai || '-')}</td>
                         <td${spanAttr} class="font-bold text-center ${spanClass}">${escapeHtml(item.nopol)}</td>
@@ -1723,6 +1863,10 @@
         document.getElementById('pengeluaran').value = settings.pengeluaranDefault !== undefined ? settings.pengeluaranDefault : 0;
         const now = new Date();
         const currentHM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const defaultDate = (periodMode !== 'all' && document.getElementById('filterDateEnd')?.value)
+            ? document.getElementById('filterDateEnd').value
+            : today;
+        document.getElementById('tglServis').value = defaultDate;
         document.getElementById('jamMasuk').value = currentHM;
         document.getElementById('jamSelesai').value = '';
         document.getElementById('hp').value = '';
@@ -1752,7 +1896,7 @@
         const defaultHM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
         const jamIn = document.getElementById('jamMasuk').value || defaultHM;
         const jamOut = document.getElementById('jamSelesai').value || '-';
-        const existingTanggal = (editingIndex >= 0 && records[editingIndex]) ? records[editingIndex].tanggal : null;
+        const selectedTanggal = document.getElementById('tglServis').value || today;
         const servisText = servisList.length === 1
             ? servisList[0].deskripsi
             : servisList.map((p, i) => `${i + 1}. ${p.deskripsi}`).join('; ');
@@ -1762,7 +1906,7 @@
         const totalPartOut = servisList.reduce((sum, p) => sum + (Number(p.partOut) || 0), 0);
 
         const recordData = {
-            tanggal: existingTanggal || document.getElementById('reportDate').value || today,
+            tanggal: selectedTanggal,
             jam: jamIn,
             jamMasuk: jamIn,
             jamSelesai: jamOut,
@@ -1802,7 +1946,7 @@
         const item = records[index];
         if (!item) return;
         const invNo = 'INV/LBM/' + (item.nopol || 'CAR').replace(/[^a-zA-Z0-9]/g, '') + '/' + String(index + 1).padStart(3, '0');
-        const dateStr = document.getElementById('reportDate').value;
+        const dateStr = formatDateID(item.tanggal || today);
         const totals = getRecordTotals(item);
         const invoicePoints = totals.points.map(p => ({
             deskripsi: p.deskripsi,
@@ -1859,7 +2003,7 @@
         const partIn = totals.partIn;
         const tagihanCustomer = jasa + partIn;
         const invNo = 'INV/LBM/' + (item.nopol || 'CAR').replace(/[^a-zA-Z0-9]/g, '') + '/' + String(index + 1).padStart(3, '0');
-        const tglStr = item.tanggal || document.getElementById('reportDate').value || today;
+        const tglStr = formatDateID(item.tanggal || today);
 
         const points = totals.points;
         let servisWaSection = '';
@@ -1919,13 +2063,14 @@ Terima kasih atas kepercayaan Anda mempercayakan perawatan kendaraan di *LEGENDA
     }
 
     function exportToCSV() {
-        if (records.length === 0) {
-            alert('Belum ada data untuk diekspor!');
+        const exportRows = getFilteredRecords();
+        if (exportRows.length === 0) {
+            alert('Belum ada data pada periode ini untuk diekspor!');
             return;
         }
 
         const headers = [
-            'No', 'Service Ke', 'Waktu Masuk', 'Waktu Selesai', 'No Polisi', 'Merk/Tipe Mobil', 'Pelanggan', 'No. WhatsApp', 'Deskripsi Servis', 'Mekanik',
+            'No', 'Tanggal', 'Service Ke', 'Waktu Masuk', 'Waktu Selesai', 'No Polisi', 'Merk/Tipe Mobil', 'Pelanggan', 'No. WhatsApp', 'Deskripsi Servis', 'Mekanik',
             'Jasa Servis (Rp)', 'Harga Jual Part (Rp)', 'Harga Beli Part (Rp)', 'Selisih Part (Rp)',
             'Pemasukan Bengkel [Jasa+Selisih] (Rp)',
             'Pengeluaran Bengkel [Custom] (Rp)',
@@ -1934,7 +2079,7 @@ Terima kasih atas kepercayaan Anda mempercayakan perawatan kendaraan di *LEGENDA
 
         let csv = '\uFEFF' + headers.join(',') + '\n';
 
-        records.forEach((r, idx) => {
+        exportRows.forEach((r, idx) => {
             const totals = getRecordTotals(r);
             const points = totals.points.length > 0 ? totals.points : [{
                 deskripsi: r.servis || '-',
@@ -1958,6 +2103,7 @@ Terima kasih atas kepercayaan Anda mempercayakan perawatan kendaraan di *LEGENDA
 
                 const row = [
                     idx + 1,
+                    `"${r.tanggal || today}"`,
                     pIdx + 1,
                     `"${r.jamMasuk || r.jam || '08:30'}"`,
                     `"${r.jamSelesai || '-'}"`,
@@ -1983,9 +2129,13 @@ Terima kasih atas kepercayaan Anda mempercayakan perawatan kendaraan di *LEGENDA
 
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement('a');
-        const dateStr = document.getElementById('reportDate').value || 'harian';
+        const startVal = document.getElementById('filterDateStart')?.value || today;
+        const endVal = document.getElementById('filterDateEnd')?.value || today;
+        const periodSuffix = periodMode === 'all'
+            ? 'Semua_Tanggal'
+            : (startVal === endVal ? startVal : `${startVal}_sd_${endVal}`);
         link.href = URL.createObjectURL(blob);
-        link.download = `Laporan_${settings.namaBengkel.replace(/\s+/g, '_')}_${dateStr}.csv`;
+        link.download = `Laporan_${settings.namaBengkel.replace(/\s+/g, '_')}_${periodSuffix}.csv`;
         link.click();
     }
 
