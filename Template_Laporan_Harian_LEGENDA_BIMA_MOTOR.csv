@@ -1,8 +1,1 @@
-﻿No,Waktu Masuk,Waktu Selesai,No. Polisi,Tipe / Merk Mobil,Nama Pelanggan,No. WhatsApp,Jenis Pekerjaan / Servis,Mekanik,Biaya Jasa,Harga Jual Part,Harga Beli Part,Selisih Part (Jual-Beli),Total Pemasukan [Jasa+Selisih],Pengeluaran Bengkel (Custom),Keuntungan Bersih,Margin (%),Status
-1,08:30,10:45,B 1423 EKA,Toyota Avanza 1.3 G,Bpk. Hendra Wijaya,081298765432,Tune Up + Ganti Oli & Filter Oli,Agus,250000,480000,350000,=K2-L2,=J2+M2,95000,=N2-O2,=IF(N2>0;P2/N2;0),Selesai
-2,09:15,11:30,D 1892 AKU,Honda CR-V 2.0 Turbo,Ibu Ratna Kumala,081387654321,Servis Rem 4 Roda + Ganti Kampas Rem,Budi,300000,850000,620000,=K3-L3,=J3+M3,105000,=N3-O3,=IF(N3>0;P3/N3;0),Selesai
-3,10:00,11:45,B 2209 KZR,Mitsubishi Pajero Sport,Bpk. Wijaya Kusuma,081176543210,Ganti Oli Mesin Diesel + Filter Solar,Agus,200000,1150000,870000,=K4-L4,=J4+M4,70000,=N4-O4,=IF(N4>0;P4/N4;0),Selesai
-4,11:10,13:30,F 1045 RT,Suzuki Ertiga GL,Sdr. Dimas Prasetyo,085665432109,Kaki-kaki: Ganti Tierod & Link Stabilizer,Doni,350000,650000,450000,=K5-L5,=J5+M5,125000,=N5-O5,=IF(N5>0;P5/N5;0),Selesai
-5,13:00,15:15,B 1158 SOT,Toyota Innova Reborn,Bpk. Anton Nugroho,087854321098,Servis AC Berkala + Flushing Freon & Filter Kabin,Bambang,400000,350000,180000,=K6-L6,=J6+M6,155000,=N6-O6,=IF(N6>0;P6/N6;0),Selesai
-6,14:20,16:00,B 2981 JKL,Daihatsu Terios R,Ibu Melinda Sari,082143210987,Ganti Vanbelt Kuras Radiator & Coolant,Budi,200000,320000,210000,=K7-L7,=J7+M7,75000,=N7-O7,=IF(N7>0;P7/N7;0),Selesai
-TOTAL HARIAN,,,,,,,,,=SUM(J2:J7),=SUM(K2:K7),=SUM(L2:L7),=SUM(M2:M7),=SUM(N2:N7),=SUM(O2:O7),=SUM(P2:P7),=IF(N8>0;P8/N8;0),-
+No,Service Ke,Waktu Masuk,Waktu Selesai,No. Polisi,Tipe / Merk Mobil,Nama Pelanggan,No. WhatsApp,Deskripsi Servis,Mekanik,Biaya Jasa,Harga Jual Part,Harga Beli Part,Selisih Part (Jual-Beli),Total Pemasukan [Jasa+Selisih],Pengeluaran Bengkel (Custom),Keuntungan Bersih,Margin (%),Status

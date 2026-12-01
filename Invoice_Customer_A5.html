@@ -407,8 +407,6 @@
         <button class="btn btn-primary" onclick="window.print()">🖨️ Cetak Invoice (A5) / Simpan PDF</button>
         <button class="btn" onclick="sendInvoiceWhatsApp()" style="background:#25d366; color:white; font-weight:700; box-shadow:0 2px 4px rgba(0,0,0,0.15);">📱 Kirim via WhatsApp</button>
         <a href="Invoice_Customer_A4_Rangkap.html" class="btn btn-outline" style="text-decoration:none; font-weight:700; color:#1e3a8a;">📑 Mode A4 Rangkap (Customer & File)</a>
-        <button class="btn btn-outline" onclick="loadSampleInvoice(1)">🚗 Contoh Avanza</button>
-        <button class="btn btn-outline" onclick="loadSampleInvoice(2)">🚙 Contoh Innova</button>
         <a href="Aplikasi_Laporan_Bima_Motor.html" class="btn btn-outline" style="text-decoration:none;">📊 Ke Laporan Harian</a>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -437,8 +435,8 @@
             </div>
             <div class="inv-meta">
                 <div class="inv-tag">INVOICE</div>
-                <div class="inv-number" contenteditable="true" id="txtNoInvoice">INV/LBM/2611/042</div>
-                <div class="inv-date">Tgl: <span contenteditable="true" id="txtTanggal">27 November 2026</span></div>
+                <div class="inv-number" contenteditable="true" id="txtNoInvoice">INV/LBM/001</div>
+                <div class="inv-date">Tgl: <span contenteditable="true" id="txtTanggal">-</span></div>
                 <div class="badge-lunas" id="badgeStatus" contenteditable="true" onclick="toggleStatusLunas()">LUNAS</div>
             </div>
         </div>
@@ -449,38 +447,38 @@
                 <div class="info-col-title">Informasi Pelanggan & Waktu</div>
                 <div class="info-row">
                     <span class="info-label">Nama</span>
-                    <span class="info-value">: <strong contenteditable="true" id="txtPelanggan">Bpk. Hendra Wijaya</strong></span>
+                    <span class="info-value">: <strong contenteditable="true" id="txtPelanggan">-</strong></span>
                 </div>
                 <div class="info-row">
                     <span class="info-label">No. Telp/WA</span>
-                    <span class="info-value">: <span contenteditable="true" id="txtHpPelanggan">0812-9876-5432</span></span>
+                    <span class="info-value">: <span contenteditable="true" id="txtHpPelanggan">-</span></span>
                 </div>
                 <div class="info-row">
                     <span class="info-label">Mekanik</span>
-                    <span class="info-value">: <span contenteditable="true" id="txtMekanik">Agus & Tim</span></span>
+                    <span class="info-value">: <span contenteditable="true" id="txtMekanik">-</span></span>
                 </div>
                 <div class="info-row">
                     <span class="info-label">Waktu Masuk</span>
-                    <span class="info-value">: <strong contenteditable="true" id="txtJamMasuk" style="color:#047857;">08:30 WIB</strong></span>
+                    <span class="info-value">: <strong contenteditable="true" id="txtJamMasuk" style="color:#047857;">-</strong></span>
                 </div>
             </div>
             <div>
                 <div class="info-col-title">Identitas Kendaraan & Selesai</div>
                 <div class="info-row">
                     <span class="info-label">No. Polisi</span>
-                    <span class="info-value">: <strong contenteditable="true" id="txtNopol">B 1423 EKA</strong></span>
+                    <span class="info-value">: <strong contenteditable="true" id="txtNopol">-</strong></span>
                 </div>
                 <div class="info-row">
                     <span class="info-label">Mobil / Tipe</span>
-                    <span class="info-value">: <span contenteditable="true" id="txtMobil">Toyota Avanza 1.3 G</span></span>
+                    <span class="info-value">: <span contenteditable="true" id="txtMobil">-</span></span>
                 </div>
                 <div class="info-row">
                     <span class="info-label">Odometer (KM)</span>
-                    <span class="info-value">: <span contenteditable="true" id="txtKm">78.450 KM</span></span>
+                    <span class="info-value">: <span contenteditable="true" id="txtKm">-</span></span>
                 </div>
                 <div class="info-row">
                     <span class="info-label">Waktu Selesai</span>
-                    <span class="info-value">: <strong contenteditable="true" id="txtJamSelesai" style="color:#1e40af;">11:15 WIB</strong></span>
+                    <span class="info-value">: <strong contenteditable="true" id="txtJamSelesai" style="color:#1e40af;">-</strong></span>
                 </div>
             </div>
         </div>
@@ -505,26 +503,10 @@
                     </tr>
                     <tr class="row-jasa">
                         <td class="text-center">1</td>
-                        <td contenteditable="true">Tune Up Lengkap + Carbon Clean Mesin</td>
-                        <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">1 Paket</td>
-                        <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">150.000</td>
-                        <td class="text-right font-mono font-bold row-total">150.000</td>
-                        <td class="text-center no-print"><button class="btn-del-item" onclick="deleteInvoiceRow(this)" title="Hapus baris ini">✖</button></td>
-                    </tr>
-                    <tr class="row-jasa">
-                        <td class="text-center">2</td>
-                        <td contenteditable="true">Jasa Penggantian Oli Mesin & Filter Oli</td>
-                        <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">1 Jasa</td>
-                        <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">50.000</td>
-                        <td class="text-right font-mono font-bold row-total">50.000</td>
-                        <td class="text-center no-print"><button class="btn-del-item" onclick="deleteInvoiceRow(this)" title="Hapus baris ini">✖</button></td>
-                    </tr>
-                    <tr class="row-jasa">
-                        <td class="text-center">3</td>
-                        <td contenteditable="true">Pembersihan Rem 4 Roda & Throttle Body</td>
-                        <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">1 Paket</td>
-                        <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">50.000</td>
-                        <td class="text-right font-mono font-bold row-total">50.000</td>
+                        <td contenteditable="true">Pekerjaan Servis...</td>
+                        <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">1</td>
+                        <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">0</td>
+                        <td class="text-right font-mono font-bold row-total">0</td>
                         <td class="text-center no-print"><button class="btn-del-item" onclick="deleteInvoiceRow(this)" title="Hapus baris ini">✖</button></td>
                     </tr>
 
@@ -533,27 +515,11 @@
                         <td colspan="6">B. SUKU CADANG & PELUMAS (SPAREPARTS)</td>
                     </tr>
                     <tr class="row-part">
-                        <td class="text-center">4</td>
-                        <td contenteditable="true">Oli Mesin TMO 10W-40 Synthetic (Galon 4L)</td>
-                        <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">1 Galon</td>
-                        <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">360.000</td>
-                        <td class="text-right font-mono font-bold row-total">360.000</td>
-                        <td class="text-center no-print"><button class="btn-del-item" onclick="deleteInvoiceRow(this)" title="Hapus baris ini">✖</button></td>
-                    </tr>
-                    <tr class="row-part">
-                        <td class="text-center">5</td>
-                        <td contenteditable="true">Filter Oli Original Toyota Denso</td>
-                        <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">1 Pcs</td>
-                        <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">45.000</td>
-                        <td class="text-right font-mono font-bold row-total">45.000</td>
-                        <td class="text-center no-print"><button class="btn-del-item" onclick="deleteInvoiceRow(this)" title="Hapus baris ini">✖</button></td>
-                    </tr>
-                    <tr class="row-part">
-                        <td class="text-center">6</td>
-                        <td contenteditable="true">Cairan Cleaner / Karburator & Brake Cleaner</td>
-                        <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">2 Kaleng</td>
-                        <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">37.500</td>
-                        <td class="text-right font-mono font-bold row-total">75.000</td>
+                        <td class="text-center">2</td>
+                        <td contenteditable="true">Suku Cadang / Sparepart...</td>
+                        <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">1</td>
+                        <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">0</td>
+                        <td class="text-right font-mono font-bold row-total">0</td>
                         <td class="text-center no-print"><button class="btn-del-item" onclick="deleteInvoiceRow(this)" title="Hapus baris ini">✖</button></td>
                     </tr>
                 </tbody>
@@ -570,7 +536,7 @@
                     <span>💳</span>
                     <span contenteditable="true">INFORMASI & PEMBAYARAN</span>
                 </div>
-                <div contenteditable="true">• Rekomendasi servis berkala berikutnya pada: <strong id="txtNextService">83.450 KM atau 27 Feb 2027</strong>.</div>
+                <div contenteditable="true">• Rekomendasi servis berkala berikutnya pada: <strong id="txtNextService">-</strong>.</div>
                 <div contenteditable="true">• Pembayaran ke no rekening <strong>PT Dutaraya Berjaya</strong>:</div>
                 <div style="font-weight:800; color:#1e3a8a; margin-top:2px; font-size:9.5px;" contenteditable="true">
                     No rek Mandiri : 1560023250204
@@ -581,11 +547,11 @@
             <div class="total-box">
                 <div class="total-row">
                     <span>Subtotal Jasa</span>
-                    <span class="font-mono" id="subTotalJasa">Rp 250.000</span>
+                    <span class="font-mono" id="subTotalJasa">Rp 0</span>
                 </div>
                 <div class="total-row">
                     <span>Subtotal Sparepart</span>
-                    <span class="font-mono" id="subTotalPart">Rp 480.000</span>
+                    <span class="font-mono" id="subTotalPart">Rp 0</span>
                 </div>
                 <div class="total-row" style="color:#059669;">
                     <span>Diskon</span>
@@ -593,21 +559,21 @@
                 </div>
                 <div class="total-row grand-total">
                     <span>TOTAL TAGIHAN</span>
-                    <span class="font-mono" id="grandTotal">Rp 730.000</span>
+                    <span class="font-mono" id="grandTotal">Rp 0</span>
                 </div>
             </div>
         </div>
 
         <!-- Terbilang Box -->
         <div class="terbilang-box">
-            <strong>Terbilang:</strong> <span id="txtTerbilang">Tujuh Ratus Tiga Puluh Ribu Rupiah</span>
+            <strong>Terbilang:</strong> <span id="txtTerbilang">Nol Rupiah</span>
         </div>
 
         <!-- Signatures -->
         <div class="footer-signatures">
             <div class="sig-box">
                 <div class="sig-title">Pelanggan / Pemilik,</div>
-                <div class="sig-name" contenteditable="true" id="sigPelanggan">( Bpk. Hendra Wijaya )</div>
+                <div class="sig-name" contenteditable="true" id="sigPelanggan">( - )</div>
             </div>
             <div class="sig-box">
                 <div class="sig-title">Hormat Kami, LEGENDA BIMA MOTOR</div>
@@ -701,7 +667,8 @@
         document.getElementById('subTotalPart').innerText = formatRupiah(sumPart);
         document.getElementById('grandTotal').innerText = formatRupiah(grandTotal);
 
-        const terbilangText = angkaTerbilang(grandTotal).trim() + " Rupiah";
+        const terbilangCore = grandTotal === 0 ? "Nol" : angkaTerbilang(grandTotal).trim();
+        const terbilangText = terbilangCore + " Rupiah";
         document.getElementById('txtTerbilang').innerText = terbilangText.charAt(0).toUpperCase() + terbilangText.slice(1);
 
         // Sync customer signature
@@ -788,125 +755,6 @@
             badge.style.borderColor = '#a7f3d0';
             label.innerText = 'LUNAS';
         }
-    }
-
-    function loadSampleInvoice(variant) {
-        if (variant === 1) {
-            // Avanza
-            document.getElementById('txtPelanggan').innerText = 'Bpk. Hendra Wijaya';
-            document.getElementById('txtHpPelanggan').innerText = '0812-9876-5432';
-            document.getElementById('txtMekanik').innerText = 'Agus & Tim';
-            document.getElementById('txtNopol').innerText = 'B 1423 EKA';
-            document.getElementById('txtMobil').innerText = 'Toyota Avanza 1.3 G Manual';
-            document.getElementById('txtKm').innerText = '78.450 KM';
-            document.getElementById('txtJamMasuk').innerText = '08:30 WIB';
-            document.getElementById('txtJamSelesai').innerText = '10:45 WIB';
-            document.getElementById('txtNextService').innerText = '83.450 KM atau 27 Feb 2027';
-
-            const tbody = document.getElementById('invoiceTableBody');
-            tbody.innerHTML = `
-                <tr class="section-header"><td colspan="6">A. BIAYA JASA SERVICE & PERBAIKAN</td></tr>
-                <tr class="row-jasa">
-                    <td class="text-center">1</td>
-                    <td contenteditable="true">Tune Up Lengkap + Carbon Clean Mesin</td>
-                    <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">1 Paket</td>
-                    <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">150.000</td>
-                    <td class="text-right font-mono font-bold row-total">150.000</td>
-                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteInvoiceRow(this)" title="Hapus baris ini">✖</button></td>
-                </tr>
-                <tr class="row-jasa">
-                    <td class="text-center">2</td>
-                    <td contenteditable="true">Jasa Penggantian Oli Mesin & Filter</td>
-                    <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">1 Jasa</td>
-                    <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">50.000</td>
-                    <td class="text-right font-mono font-bold row-total">50.000</td>
-                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteInvoiceRow(this)" title="Hapus baris ini">✖</button></td>
-                </tr>
-                <tr class="row-jasa">
-                    <td class="text-center">3</td>
-                    <td contenteditable="true">Pembersihan Rem 4 Roda & Throttle Body</td>
-                    <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">1 Paket</td>
-                    <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">50.000</td>
-                    <td class="text-right font-mono font-bold row-total">50.000</td>
-                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteInvoiceRow(this)" title="Hapus baris ini">✖</button></td>
-                </tr>
-                <tr class="section-header"><td colspan="6">B. SUKU CADANG & PELUMAS (SPAREPARTS)</td></tr>
-                <tr class="row-part">
-                    <td class="text-center">4</td>
-                    <td contenteditable="true">Oli Mesin TMO 10W-40 Synthetic (4L)</td>
-                    <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">1 Galon</td>
-                    <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">360.000</td>
-                    <td class="text-right font-mono font-bold row-total">360.000</td>
-                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteInvoiceRow(this)" title="Hapus baris ini">✖</button></td>
-                </tr>
-                <tr class="row-part">
-                    <td class="text-center">5</td>
-                    <td contenteditable="true">Filter Oli Original Toyota</td>
-                    <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">1 Pcs</td>
-                    <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">45.000</td>
-                    <td class="text-right font-mono font-bold row-total">45.000</td>
-                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteInvoiceRow(this)" title="Hapus baris ini">✖</button></td>
-                </tr>
-                <tr class="row-part">
-                    <td class="text-center">6</td>
-                    <td contenteditable="true">Brake & Carb Cleaner Aerosol</td>
-                    <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">2 Kaleng</td>
-                    <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">37.500</td>
-                    <td class="text-right font-mono font-bold row-total">75.000</td>
-                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteInvoiceRow(this)" title="Hapus baris ini">✖</button></td>
-                </tr>
-            `;
-        } else {
-            // Innova Reborn
-            document.getElementById('txtPelanggan').innerText = 'Bpk. Anton Nugroho';
-            document.getElementById('txtHpPelanggan').innerText = '0878-1122-3344';
-            document.getElementById('txtMekanik').innerText = 'Bambang';
-            document.getElementById('txtNopol').innerText = 'B 1158 SOT';
-            document.getElementById('txtMobil').innerText = 'Toyota Innova Reborn Diesel';
-            document.getElementById('txtKm').innerText = '112.300 KM';
-            document.getElementById('txtJamMasuk').innerText = '13:00 WIB';
-            document.getElementById('txtJamSelesai').innerText = '15:15 WIB';
-            document.getElementById('txtNextService').innerText = '122.300 KM atau 27 Mei 2027';
-
-            const tbody = document.getElementById('invoiceTableBody');
-            tbody.innerHTML = `
-                <tr class="section-header"><td colspan="6">A. BIAYA JASA SERVICE & PERBAIKAN</td></tr>
-                <tr class="row-jasa">
-                    <td class="text-center">1</td>
-                    <td contenteditable="true">Servis Berkala AC Mobil (Flushing & Vakum)</td>
-                    <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">1 Paket</td>
-                    <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">300.000</td>
-                    <td class="text-right font-mono font-bold row-total">300.000</td>
-                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteInvoiceRow(this)" title="Hapus baris ini">✖</button></td>
-                </tr>
-                <tr class="row-jasa">
-                    <td class="text-center">2</td>
-                    <td contenteditable="true">Jasa Penggantian Filter Udara & Filter Kabin</td>
-                    <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">1 Jasa</td>
-                    <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">100.000</td>
-                    <td class="text-right font-mono font-bold row-total">100.000</td>
-                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteInvoiceRow(this)" title="Hapus baris ini">✖</button></td>
-                </tr>
-                <tr class="section-header"><td colspan="6">B. SUKU CADANG & PELUMAS (SPAREPARTS)</td></tr>
-                <tr class="row-part">
-                    <td class="text-center">3</td>
-                    <td contenteditable="true">Freon R134a Pure + Oli Kompresor ND8</td>
-                    <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">1 Paket</td>
-                    <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">180.000</td>
-                    <td class="text-right font-mono font-bold row-total">180.000</td>
-                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteInvoiceRow(this)" title="Hapus baris ini">✖</button></td>
-                </tr>
-                <tr class="row-part">
-                    <td class="text-center">4</td>
-                    <td contenteditable="true">Filter AC Kabin Karbon Anti-Bakteri</td>
-                    <td class="text-center" contenteditable="true" oninput="recalc()" onblur="recalc()">1 Pcs</td>
-                    <td class="text-right font-mono" contenteditable="true" oninput="recalc()" onblur="recalc()">170.000</td>
-                    <td class="text-right font-mono font-bold row-total">170.000</td>
-                    <td class="text-center no-print"><button class="btn-del-item" onclick="deleteInvoiceRow(this)" title="Hapus baris ini">✖</button></td>
-                </tr>
-            `;
-        }
-        recalc();
     }
 
     // Read URL params if passed from the main application

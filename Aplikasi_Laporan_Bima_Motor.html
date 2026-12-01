@@ -717,8 +717,8 @@
         <div class="btn-group">
             <button class="btn btn-primary" onclick="openModal()">➕ Tambah Kendaraan Baru</button>
             <button class="btn btn-settings" onclick="openSettingsModal()">⚙️ Pengaturan</button>
-            <button class="btn btn-outline" onclick="loadSampleData()">📂 Muat Contoh Data</button>
-            <button class="btn btn-danger" onclick="clearData()">🗑️ Kosongkan Data</button>
+            <button class="btn btn-outline" id="btnOwnerMode" onclick="toggleOwnerMode()" title="Aktifkan Mode Owner untuk akses khusus">🔒 Mode Owner</button>
+            <button class="btn btn-danger" id="btnClearData" onclick="clearData()" style="display:none;" title="Khusus Owner: Kosongkan semua data">🗑️ Kosongkan Data</button>
         </div>
         <div class="btn-group">
             <a href="Invoice_Customer_A4_Rangkap.html" target="_blank" class="btn btn-outline" style="text-decoration:none; font-weight:700; color:#1e3a8a; border-color:#93c5fd; background:#eff6ff;">🧾 Invoice A4 (Rangkap 2)</a>
@@ -949,7 +949,21 @@
                     <div class="input-hint">Nama ini akan muncul otomatis saat input transaksi baru.</div>
                 </div>
 
-                <!-- Section 4: Cadangan Data -->
+                <!-- Section 4: Keamanan PIN Owner -->
+                <div class="form-section-title">🔐 Keamanan Akses Owner (PIN)</div>
+                <div class="form-group">
+                    <label>PIN Owner Lama</label>
+                    <input type="password" id="cfgOwnerPinOld" class="form-control" placeholder="Isi jika ingin ubah PIN" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>PIN Owner Baru (min. 4 karakter)</label>
+                    <input type="password" id="cfgOwnerPinNew" class="form-control" placeholder="Isi PIN baru" autocomplete="off">
+                </div>
+                <div class="form-group form-full" style="margin-top:-8px;">
+                    <div class="input-hint">Kosongkan kolom PIN di atas jika tidak ingin mengganti PIN. Tombol <strong>Kosongkan Data</strong> hanya tampil saat <strong>Mode Owner</strong> aktif.</div>
+                </div>
+
+                <!-- Section 5: Cadangan Data -->
                 <div class="form-section-title">💾 Cadangan Data & Database SQL</div>
                 <div class="form-group form-full" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
                     <button type="button" class="btn btn-outline" onclick="backupDataJSON()">📤 Download Cadangan (JSON)</button>
@@ -972,9 +986,32 @@
     </div>
 </div>
 
+<!-- Modal Verifikasi Mode Owner -->
+<div class="modal-overlay" id="ownerAuthModal">
+    <div class="modal-content" style="max-width: 400px;">
+        <div class="modal-title">
+            <span>🔐</span>
+            <span>Verifikasi Akses Owner</span>
+        </div>
+        <form id="ownerAuthForm" onsubmit="handleOwnerAuth(event)">
+            <div class="form-group" style="margin-bottom: 14px;">
+                <label>Masukkan PIN Owner</label>
+                <input type="password" id="ownerPinInput" class="form-control" placeholder="Masukkan PIN Owner..." autocomplete="off" required>
+                <div id="ownerPinError" style="display:none; color:#dc2626; font-size:12px; font-weight:600; margin-top:6px;">PIN Owner salah! Silakan coba lagi.</div>
+                <div class="input-hint">Akses ini membuka fitur khusus Owner seperti <strong>Kosongkan Data</strong>.</div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+                <button type="button" class="btn btn-outline" onclick="closeOwnerAuthModal()">Batal</button>
+                <button type="submit" class="btn btn-primary">Buka Mode Owner</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
     const STORAGE_KEY_RECORDS = 'bima_motor_daily_records';
     const STORAGE_KEY_SETTINGS = 'bima_motor_settings';
+    const STORAGE_KEY_CLEAN_FLAG = 'bima_motor_data_cleared_v1';
 
     const DEFAULT_SETTINGS = {
         namaBengkel: 'LEGENDA BIMA MOTOR',
@@ -983,11 +1020,13 @@
         teleponBengkel: '0218251445',
         namaOwner: 'LEGENDA BIMA MOTOR',
         pengeluaranDefault: 0,
-        daftarMekanik: 'Agus, Budi, Doni, Bambang'
+        daftarMekanik: '',
+        ownerPin: '123456'
     };
 
     let records = [];
     let settings = { ...DEFAULT_SETTINGS };
+    let isOwnerMode = false;
 
     // Set today's date
     const today = new Date().toISOString().split('T')[0];
@@ -1207,37 +1246,92 @@
         }
         applySettingsToUI();
 
+        // One-time cleanup to remove any previously cached dummy data from localStorage
+        if (!localStorage.getItem(STORAGE_KEY_CLEAN_FLAG)) {
+            localStorage.removeItem(STORAGE_KEY_RECORDS);
+            if (settings.daftarMekanik === 'Agus, Budi, Doni, Bambang') {
+                settings.daftarMekanik = '';
+                saveSettings();
+            }
+            localStorage.setItem(STORAGE_KEY_CLEAN_FLAG, '1');
+        }
+
         // Load Records
         const savedRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
         if (savedRecords) {
             try {
-                records = JSON.parse(savedRecords);
+                const parsed = JSON.parse(savedRecords);
+                records = Array.isArray(parsed) ? parsed : [];
             } catch (e) {
                 records = [];
             }
         }
-        if (records.length === 0) {
-            loadSampleData();
+        render();
+        updateOwnerModeUI();
+    }
+
+    function updateOwnerModeUI() {
+        const btnClear = document.getElementById('btnClearData');
+        const btnOwner = document.getElementById('btnOwnerMode');
+        if (btnClear) {
+            btnClear.style.display = isOwnerMode ? 'inline-flex' : 'none';
+        }
+        if (btnOwner) {
+            if (isOwnerMode) {
+                btnOwner.innerText = '🔓 Owner Aktif (Kunci)';
+                btnOwner.style.background = '#fef3c7';
+                btnOwner.style.color = '#92400e';
+                btnOwner.style.borderColor = '#f59e0b';
+            } else {
+                btnOwner.innerText = '🔒 Mode Owner';
+                btnOwner.style.background = 'white';
+                btnOwner.style.color = '#334155';
+                btnOwner.style.borderColor = '#cbd5e1';
+            }
+        }
+    }
+
+    function toggleOwnerMode() {
+        if (isOwnerMode) {
+            isOwnerMode = false;
+            updateOwnerModeUI();
         } else {
-            const samplePhones = {
-                'B 1423 EKA': '081298765432',
-                'D 1892 AKU': '081387654321',
-                'B 2209 KZR': '081176543210',
-                'F 1045 RT': '085665432109',
-                'B 1158 SOT': '087854321098',
-                'B 2981 JKL': '082143210987'
-            };
-            records.forEach(r => {
-                if (!r.hp) {
-                    if (r.nopol && samplePhones[r.nopol]) {
-                        r.hp = samplePhones[r.nopol];
-                    } else if (r.pemilik) {
-                        const m = r.pemilik.match(/08[0-9]{8,12}/);
-                        if (m) r.hp = m[0];
-                    }
-                }
-            });
-            render();
+            openOwnerAuthModal();
+        }
+    }
+
+    function openOwnerAuthModal() {
+        const input = document.getElementById('ownerPinInput');
+        const err = document.getElementById('ownerPinError');
+        if (input) input.value = '';
+        if (err) err.style.display = 'none';
+        document.getElementById('ownerAuthModal').style.display = 'flex';
+        if (input) input.focus();
+    }
+
+    function closeOwnerAuthModal() {
+        document.getElementById('ownerAuthModal').style.display = 'none';
+        const input = document.getElementById('ownerPinInput');
+        if (input) input.value = '';
+    }
+
+    function handleOwnerAuth(e) {
+        e.preventDefault();
+        const input = document.getElementById('ownerPinInput');
+        const err = document.getElementById('ownerPinError');
+        const entered = (input?.value || '').trim();
+        const activePin = String(settings.ownerPin || DEFAULT_SETTINGS.ownerPin);
+
+        if (entered === activePin) {
+            isOwnerMode = true;
+            updateOwnerModeUI();
+            closeOwnerAuthModal();
+        } else {
+            if (err) err.style.display = 'block';
+            if (input) {
+                input.focus();
+                input.select();
+            }
         }
     }
 
@@ -1278,6 +1372,8 @@
         document.getElementById('cfgOwner').value = settings.namaOwner;
         document.getElementById('cfgPengeluaranDefault').value = settings.pengeluaranDefault !== undefined ? settings.pengeluaranDefault : 0;
         document.getElementById('cfgMekanikList').value = settings.daftarMekanik;
+        document.getElementById('cfgOwnerPinOld').value = '';
+        document.getElementById('cfgOwnerPinNew').value = '';
 
         document.getElementById('settingsModal').style.display = 'flex';
     }
@@ -1288,6 +1384,24 @@
 
     function handleSaveSettings(e) {
         e.preventDefault();
+
+        const oldPinInput = document.getElementById('cfgOwnerPinOld').value.trim();
+        const newPinInput = document.getElementById('cfgOwnerPinNew').value.trim();
+        if (newPinInput !== '' || oldPinInput !== '') {
+            const currentPin = String(settings.ownerPin || DEFAULT_SETTINGS.ownerPin);
+            if (oldPinInput !== currentPin) {
+                alert('PIN Owner lama tidak sesuai! Perubahan PIN dibatalkan.');
+                document.getElementById('cfgOwnerPinOld').focus();
+                return;
+            }
+            if (newPinInput.length < 4) {
+                alert('PIN Owner baru minimal 4 karakter.');
+                document.getElementById('cfgOwnerPinNew').focus();
+                return;
+            }
+            settings.ownerPin = newPinInput;
+        }
+
         settings.namaBengkel = document.getElementById('cfgNamaBengkel').value.trim() || DEFAULT_SETTINGS.namaBengkel;
         settings.sloganBengkel = document.getElementById('cfgSloganBengkel').value.trim() || DEFAULT_SETTINGS.sloganBengkel;
         settings.alamatBengkel = document.getElementById('cfgAlamat').value.trim();
@@ -1303,7 +1417,8 @@
 
     function resetSettingsToDefault() {
         if (confirm('Kembalikan semua pengaturan ke standar awal?')) {
-            settings = { ...DEFAULT_SETTINGS };
+            const currentPin = settings.ownerPin || DEFAULT_SETTINGS.ownerPin;
+            settings = { ...DEFAULT_SETTINGS, ownerPin: currentPin };
             saveSettings();
             openSettingsModal();
         }
@@ -1792,83 +1907,15 @@ Terima kasih atas kepercayaan Anda mempercayakan perawatan kendaraan di *LEGENDA
     }
 
     function clearData() {
-        if (confirm('Apakah Anda yakin ingin mengosongkan seluruh data service hari ini?')) {
+        if (!isOwnerMode) {
+            alert('Akses ditolak! Tombol Kosongkan Data hanya dapat digunakan oleh Owner.');
+            openOwnerAuthModal();
+            return;
+        }
+        if (confirm('KHUSUS OWNER: Apakah Anda yakin ingin mengosongkan seluruh data service?')) {
             records = [];
             saveRecords();
         }
-    }
-
-    function loadSampleData() {
-        records = [
-            {
-                tanggal: today, jamMasuk: '08:30', jamSelesai: '10:45', nopol: 'B 1423 EKA', mobil: 'Toyota Avanza 1.3 G',
-                pemilik: 'Bpk. Hendra Wijaya', hp: '081298765432',
-                servis: '1. Tune Up Lengkap; 2. Ganti Oli Mesin & Filter Oli; 3. Pembersihan Rem 4 Roda',
-                servisList: [
-                    { deskripsi: 'Tune Up Lengkap', jasa: 150000, partIn: 75000, partOut: 44000 },
-                    { deskripsi: 'Ganti Oli Mesin & Filter Oli', jasa: 50000, partIn: 405000, partOut: 306000 },
-                    { deskripsi: 'Pembersihan Rem 4 Roda', jasa: 50000, partIn: 0, partOut: 0 }
-                ],
-                mekanik: 'Agus', jasa: 250000, partIn: 480000,
-                partOut: 350000, pengeluaran: 95000, status: 'Selesai'
-            },
-            {
-                tanggal: today, jamMasuk: '09:15', jamSelesai: '11:30', nopol: 'D 1892 AKU', mobil: 'Honda CR-V 2.0 Turbo',
-                pemilik: 'Ibu Ratna Kumala', hp: '081387654321',
-                servis: '1. Ganti Kampas Rem Depan; 2. Servis Rem 4 Roda & Bleeding Minyak Rem',
-                servisList: [
-                    { deskripsi: 'Ganti Kampas Rem Depan', jasa: 150000, partIn: 650000, partOut: 480000 },
-                    { deskripsi: 'Servis Rem 4 Roda & Bleeding Minyak Rem', jasa: 150000, partIn: 200000, partOut: 140000 }
-                ],
-                mekanik: 'Budi', jasa: 300000, partIn: 850000,
-                partOut: 620000, pengeluaran: 105000, status: 'Selesai'
-            },
-            {
-                tanggal: today, jamMasuk: '10:00', jamSelesai: '11:45', nopol: 'B 2209 KZR', mobil: 'Mitsubishi Pajero Sport',
-                pemilik: 'Bpk. Wijaya Kusuma', hp: '081176543210',
-                servis: '1. Ganti Oli Mesin Diesel; 2. Ganti Filter Solar Atas & Bawah',
-                servisList: [
-                    { deskripsi: 'Ganti Oli Mesin Diesel', jasa: 100000, partIn: 680000, partOut: 510000 },
-                    { deskripsi: 'Ganti Filter Solar Atas & Bawah', jasa: 100000, partIn: 470000, partOut: 360000 }
-                ],
-                mekanik: 'Agus', jasa: 200000, partIn: 1150000,
-                partOut: 870000, pengeluaran: 70000, status: 'Selesai'
-            },
-            {
-                tanggal: today, jamMasuk: '11:10', jamSelesai: '13:30', nopol: 'F 1045 RT', mobil: 'Suzuki Ertiga GL',
-                pemilik: 'Sdr. Dimas Prasetyo', hp: '085665432109',
-                servis: '1. Perbaikan Kaki-kaki: Ganti Tierod End; 2. Ganti Link Stabilizer Kiri Kanan',
-                servisList: [
-                    { deskripsi: 'Perbaikan Kaki-kaki: Ganti Tierod End', jasa: 250000, partIn: 450000, partOut: 320000 },
-                    { deskripsi: 'Ganti Link Stabilizer Kiri Kanan', jasa: 100000, partIn: 200000, partOut: 130000 }
-                ],
-                mekanik: 'Doni', jasa: 350000, partIn: 650000,
-                partOut: 450000, pengeluaran: 125000, status: 'Selesai'
-            },
-            {
-                tanggal: today, jamMasuk: '13:00', jamSelesai: '15:15', nopol: 'B 1158 SOT', mobil: 'Toyota Innova Reborn',
-                pemilik: 'Bpk. Anton Nugroho', hp: '087854321098',
-                servis: '1. Servis AC Berkala + Flushing Freon; 2. Ganti Filter Kabin & Pembersihan Blower',
-                servisList: [
-                    { deskripsi: 'Servis AC Berkala + Flushing Freon', jasa: 250000, partIn: 225000, partOut: 105000 },
-                    { deskripsi: 'Ganti Filter Kabin & Pembersihan Blower', jasa: 150000, partIn: 125000, partOut: 75000 }
-                ],
-                mekanik: 'Bambang', jasa: 400000, partIn: 350000,
-                partOut: 180000, pengeluaran: 155000, status: 'Selesai'
-            },
-            {
-                tanggal: today, jamMasuk: '14:20', jamSelesai: '16:00', nopol: 'B 2981 JKL', mobil: 'Daihatsu Terios R',
-                pemilik: 'Ibu Melinda Sari', hp: '082143210987',
-                servis: '1. Ganti Vanbelt Mesin; 2. Kuras Radiator & Ganti Coolant',
-                servisList: [
-                    { deskripsi: 'Ganti Vanbelt Mesin', jasa: 100000, partIn: 180000, partOut: 115000 },
-                    { deskripsi: 'Kuras Radiator & Ganti Coolant', jasa: 100000, partIn: 140000, partOut: 95000 }
-                ],
-                mekanik: 'Budi', jasa: 200000, partIn: 320000,
-                partOut: 210000, pengeluaran: 75000, status: 'Selesai'
-            }
-        ];
-        saveRecords();
     }
 
     function exportToCSV() {
